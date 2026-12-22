@@ -61,7 +61,7 @@
   function ciz(a) {
     a = a || {};
     $('servisYer').textContent = a.yer || '';
-    $('servisSaat').textContent = a.saatler || 'Servis saatleri henüz girilmedi. Okulda rehber öğretmene sor ya da okul panosuna bak.';
+    $('servisSaat').textContent = a.saatler || 'Rehberlik servisi okul saatlerinde her zaman açık.';
     const d = $('servisDuyuru'); d.hidden = !a.duyuru; d.textContent = a.duyuru || '';
   }
   ciz({});
