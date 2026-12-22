@@ -70,7 +70,7 @@
       <div class="sistem-notu-liste" id="sistemListe" hidden>
         <h2>Sistemin yapamayacakları</h2>
         <ul>${YAPAMAZ.map(x => '<li>' + esc(x) + '</li>').join('')}</ul>
-        <p class="acil">Acil bir durumdaysan bu sayfada bekleme: yakınındaki bir yetişkine söyle ya da 112'yi ara.</p>
+        <p class="acil">Acil bir durumdaysan bu sayfada bekleme: yakınındaki bir yetişkine söyle ya da 112'yi ara.</p><p class="telif" style="margin-top:12px;font-size:.78rem;opacity:.75">&copy; 2026 EmotiSense proje ekibi. İzinsiz kopyalanamaz ve kullanılamaz.</p>
       </div>
       <div class="sistem-notu-satir">
         <p>Bu sistem tanı koymaz, risk puanı üretmez ve acil müdahale yapmaz.</p>
