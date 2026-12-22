@@ -197,3 +197,25 @@ dialog #toast { display: none; }
 }
 
 .sim-banner { max-width: 1120px; margin: 8px auto 0; padding: 10px 20px; background: #FFF1F3; border-left: 4px solid var(--kirmizi); font-weight: 700; }
+
+/* Yazılı soru (YAZILI_SORU açıkken) */
+.mesajlar li.ogrenci { background: #FFF8DB; border-left-color: var(--bilet); }
+.mesajlar .kim { display: block; font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.soru-formu { margin-top: 18px; display: grid; gap: 8px; }
+.soru-formu label { font-weight: 700; }
+.soru-formu textarea { width: 100%; min-height: 110px; resize: vertical; font: 400 17px var(--yazi); padding: 11px 13px; border: 1.5px solid var(--murekkep); border-radius: 12px; background: #fff; color: var(--murekkep); }
+.soru-formu .dugme { justify-self: start; }
+.satir .d .soru { color: var(--kirmizi); }
+
+/* Katılım kodları (KATILIM_KODU açıkken) */
+.tablo-kaydir { overflow-x: auto; margin-top: 8px; }
+.kod-tablo { width: 100%; border-collapse: collapse; font-size: 15px; }
+.kod-tablo th, .kod-tablo td { text-align: left; padding: 8px 8px; border-bottom: 1.5px solid var(--cizgi); white-space: nowrap; }
+.kod-tablo .kodu { font: 800 17px var(--baslik); letter-spacing: .05em; }
+#kAdet { width: 110px; }
+@media (max-width: 560px) {
+  .kod-tablo .son { display: none; }
+  .kod-tablo th, .kod-tablo td { padding: 8px 5px; }
+  .kod-tablo .kodu { font-size: 16px; }
+  .kod-tablo .dugme { padding-left: 4px; padding-right: 4px; }
+}
