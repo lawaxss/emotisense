@@ -85,16 +85,16 @@
         if (det) {
           const b = det.detection.box;
           cx.strokeStyle = '#FFCF33'; cx.lineWidth = 3; cx.strokeRect(b.x, b.y, b.width, b.height);
-          gecmis.push(det.expressions); if (gecmis.length > 3) gecmis.shift();
+          gecmis.push(det.expressions); if (gecmis.length > 8) gecmis.shift();
           const ort = {};
           gecmis.forEach(g => SIRA.forEach(k => ort[k] = (ort[k] || 0) + (g[k] || 0) / gecmis.length));
           const ust = SIRA.slice().sort((a, c) => ort[c] - ort[a])[0];
           yuzGorulduZaman = Date.now();
           $('rozet').textContent = 'Yüz bulundu';
-          duyguGoster(ust, Math.round(ort[ust] * 100));
+          if (gecmis.length >= 4) { const g = (mevcut && mevcut !== ust && ort[ust] - (ort[mevcut] || 0) < 0.12) ? mevcut : ust; duyguGoster(g, Math.round(ort[g] * 100)); }
         } else {
-          gecmis = [];
-          if (Date.now() - yuzGorulduZaman > 3000) $('rozet').textContent = 'Yüz görünmüyor, kameraya bak';
+          /* gecmis korunur */
+          if (Date.now() - yuzGorulduZaman > 3000) { gecmis = []; $('rozet').textContent = 'Yüz görünmüyor, kameraya bak'; }
         }
       }
     } catch (e) { /* tek kare hatası: bir sonrakini dene */ }
