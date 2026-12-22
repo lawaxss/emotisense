@@ -167,6 +167,7 @@
   function rehberAc() {
     $('rehberSor').hidden = false; $('rehberTamam').hidden = true; $('rehberHata').hidden = true;
     $('rehberGonder').disabled = false; $('sinifAlani').hidden = !CFG.SINIF_DUZEYI_SOR;
+    $('sinifSec').value = ''; /* her açılışta varsayılan: söylemek istemiyorum */
     dlg.showModal();
   }
   async function rehberGonder() {
