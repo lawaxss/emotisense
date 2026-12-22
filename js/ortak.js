@@ -106,19 +106,47 @@
     let iptal = [];
     function temizle() { iptal.forEach(f => f && f()); iptal = []; }
 
+    const SORU_FORMU = `
+      <form class="soru-formu" autocomplete="off" hidden>
+        <label for="soruMetin">Rehber öğretmene yaz: kendin ya da bir arkadaşın için</label>
+        <textarea id="soruMetin" maxlength="500" placeholder="Yazdığın şey yalnızca rehber öğretmene gider."></textarea>
+        <p class="ipucu">Adını ya da seni tanıtacak bir bilgi yazma, arkadaşının adını da yazmak zorunda değilsin. Mesajlar anlık izlenmiyor ama rehber öğretmen her okul günü bakar, cevap verir ve sana buradan soru sorabilir. Hemen tehlike varsa 112'yi ara ya da yanındaki bir yetişkine söyle.</p>
+        <button type="submit" class="dugme">Gönder</button>
+      </form>`;
+
+    function mesajSatiri(m) {
+      const zaman = `<time>${esc(zamanYaz(m.zaman))}</time>`;
+      if (!Store.yaziliSoru) return `<li><span>${esc(m.metin)}</span>${zaman}</li>`;
+      const ben = m.yazan === 'ogrenci';
+      return `<li${ben ? ' class="ogrenci"' : ''}><b class="kim">${ben ? 'Sen' : 'Rehber öğretmen'}</b><span>${esc(m.metin)}</span>${zaman}</li>`;
+    }
+
     function goster(kod) {
       kod = String(kod || '').trim().toUpperCase();
       if (/^[A-Z2-9]{4}$/.test(kod)) kod = 'K-' + kod;
       giris.value = kod;
       temizle();
       if (!Store.kodDesenineUyar(kod)) { sonuc.innerHTML = '<p class="uyari">Kod K- ile başlar ve 4 harf ya da rakamdan oluşur. Örnek: K-7QX4</p>'; return; }
+      // Yazı kutusu bir kez kurulur; mesaj listesi yenilenince içindeki yazı silinmesin.
+      sonuc.innerHTML = '<div class="kod-ust"></div>' + (Store.yaziliSoru ? SORU_FORMU : '');
+      const ust = sonuc.querySelector('.kod-ust'), sf = sonuc.querySelector('.soru-formu');
+      if (sf) sf.addEventListener('submit', async e => {
+        e.preventDefault();
+        const ta = sf.querySelector('textarea'), dugme = sf.querySelector('button'), metin = ta.value.trim();
+        if (!metin) { toast('Önce yazını yaz.'); return; }
+        dugme.disabled = true;
+        try { await Store.ogrenciMesajiYaz(kod, metin); ta.value = ''; toast('Gönderildi. Cevap gelince bu sayfada görünür.'); }
+        catch (x) { toast('Gönderilemedi. İnternetini kontrol edip tekrar dene.'); }
+        dugme.disabled = false;
+      });
       let durum, mesajlar = [];
       const ciz = () => {
         if (durum === undefined) return;
-        if (durum === null) { sonuc.innerHTML = '<p class="uyari">Bu kodla bir talep bulunamadı. Kodu kontrol et.</p>'; return; }
-        sonuc.innerHTML = `<p class="durum-yazi durum-${esc(durum.durum)}">${esc(DURUM_YAZI[durum.durum] || '')}</p>` +
+        if (sf) sf.hidden = !(durum && durum.durum !== 'kapandi');
+        if (durum === null) { ust.innerHTML = '<p class="uyari">Bu kodla bir talep bulunamadı. Kodu kontrol et.</p>'; return; }
+        ust.innerHTML = `<p class="durum-yazi durum-${esc(durum.durum)}">${esc(DURUM_YAZI[durum.durum] || '')}</p>` +
           (mesajlar.length
-            ? '<ul class="mesajlar">' + mesajlar.map(m => `<li><span>${esc(m.metin)}</span><time>${esc(zamanYaz(m.zaman))}</time></li>`).join('') + '</ul>'
+            ? '<ul class="mesajlar">' + mesajlar.map(mesajSatiri).join('') + '</ul>'
             : '<p class="ipucu">Rehber öğretmenden henüz mesaj yok.</p>');
       };
       iptal.push(Store.talepDinle(kod, d => { durum = d; ciz(); }));
