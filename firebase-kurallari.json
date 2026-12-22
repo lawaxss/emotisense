@@ -22,7 +22,7 @@
         ".read": true,
         ".write": "auth != null",
         "$id": {
-          ".validate": "newData.hasChildren(['metin', 'zaman']) && newData.child('metin').isString() && newData.child('metin').val().length <= 500 && newData.child('zaman').isNumber()",
+          ".validate": "newData.hasChildren(['metin', 'zaman'])", "metin": { ".validate": "newData.isString() && newData.val().length <= 500" }, "zaman": { ".validate": "newData.isNumber()" },
           "$diger": { ".validate": false }
         }
       }
