@@ -168,19 +168,31 @@
     $('rehberSor').hidden = false; $('rehberTamam').hidden = true; $('rehberHata').hidden = true;
     $('rehberGonder').disabled = false; $('sinifAlani').hidden = !CFG.SINIF_DUZEYI_SOR;
     $('sinifSec').value = ''; /* her açılışta varsayılan: söylemek istemiyorum */
+    $('katilimAlani').hidden = !CFG.KATILIM_KODU; $('katilimNotu').hidden = !CFG.KATILIM_KODU; $('katilimGiris').value = '';
     dlg.showModal();
   }
   async function rehberGonder() {
-    const btn = $('rehberGonder'); btn.disabled = true;
+    const btn = $('rehberGonder'), hata = $('rehberHata');
+    let katilim = '';
+    if (CFG.KATILIM_KODU) {
+      katilim = $('katilimGiris').value.trim().toUpperCase();
+      if (/^[A-Z2-9]{5}$/.test(katilim)) katilim = 'P-' + katilim;
+      // Boş bırakmak serbest: kodsuz bildirim tamamen anonim gider.
+      if (katilim && !/^P-[A-HJ-NP-Z2-9]{5}$/.test(katilim)) { hata.hidden = false; hata.textContent = 'Kod bu biçimde değil. Örnek: P-7QX4M. İstersen boş bırakıp gönderebilirsin.'; return; }
+    }
+    btn.disabled = true; hata.hidden = true;
     try {
       const ekstra = CFG.SINIF_DUZEYI_SOR && $('sinifSec').value ? { sinif: Number($('sinifSec').value) } : {};
+      if (katilim) ekstra.katilim = katilim;
       const kod = await Store.yeniTalep(ekstra);
       $('biletKod').textContent = kod;
       $('rehberSor').hidden = true; $('rehberTamam').hidden = false;
       kodPaneli.goster(kod);
     } catch (e) {
       const h = $('rehberHata'); h.hidden = false;
-      h.textContent = 'Bildirim gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.';
+      h.textContent = e && e.message === 'KATILIM_GECERSIZ'
+        ? 'Katılım kodu geçmiyor. Kodu kontrol et ya da boş bırakıp gönder.'
+        : 'Bildirim gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.';
       btn.disabled = false;
     }
   }
