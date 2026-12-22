@@ -1,0 +1,52 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "talepler": {
+      ".read": "auth != null",
+      "$kod": {
+        ".read": true,
+        ".write": "(!data.exists() && newData.exists()) || auth != null",
+        ".validate": "$kod.matches(/^K-[A-HJ-NP-Z2-9]{4}$/) && newData.hasChildren(['olusturma', 'durum'])",
+        "olusturma": {
+          ".validate": "newData.isNumber()"
+        },
+        "durum": {
+          ".validate": "newData.isString() && ((!data.exists() && newData.val() == 'bekliyor') || (auth != null && (newData.val() == 'bekliyor' || newData.val() == 'goruldu' || newData.val() == 'kapandi')))"
+        },
+        "sinif": {
+          ".validate": "newData.isNumber() && newData.val() >= 9 && newData.val() <= 12"
+        },
+        "guncelleme": {
+          ".validate": "auth != null && newData.isNumber()"
+        },
+        "$diger": {
+          ".validate": false
+        }
+      }
+    },
+    "mesajlar": {
+      "$kod": {
+        ".read": true,
+        ".write": "auth != null",
+        "$id": {
+          ".validate": "newData.hasChildren(['metin', 'zaman'])",
+          "metin": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "zaman": {
+            ".validate": "newData.isNumber()"
+          },
+          "$diger": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "ayarlar": {
+      ".read": true,
+      ".write": "auth != null",
+      ".validate": "newData.hasChildren() || !newData.exists()"
+    }
+  }
+}
