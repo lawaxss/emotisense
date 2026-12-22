@@ -110,7 +110,7 @@
       <form class="soru-formu" autocomplete="off" hidden>
         <label for="soruMetin">Rehber öğretmene yaz: kendin ya da bir arkadaşın için</label>
         <textarea id="soruMetin" maxlength="500" placeholder="Yazdığın şey yalnızca rehber öğretmene gider."></textarea>
-        <p class="ipucu">Adını ya da seni tanıtacak bir bilgi yazma, arkadaşının adını da yazmak zorunda değilsin. Mesajlar anlık izlenmiyor ama rehber öğretmen her okul günü bakar, cevap verir ve sana buradan soru sorabilir. Hemen tehlike varsa 112'yi ara ya da yanındaki bir yetişkine söyle.</p>
+        <p class="ipucu">Adını ya da seni tanıtacak bir bilgi yazma, arkadaşının adını da yazmak zorunda değilsin. Mesajlar anlık izlenmiyor ama rehber öğretmen her okul günü bakar (hafta sonu ve tatilde bakmaz), cevap verir ve sana buradan soru sorabilir. Hemen tehlike varsa 112'yi ara ya da yanındaki bir yetişkine söyle.</p>
         <button type="submit" class="dugme">Gönder</button>
       </form>`;
 
