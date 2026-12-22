@@ -34,9 +34,9 @@ Dosyaya çift tıklayıp açmak (`file://`) bazı tarayıcılarda sekmeler aras�
 
 ## 3. Veri ne saklıyor?
 
-Firebase'e yalnızca şunlar yazılır: rastgele kod (K-7QX4 gibi), zaman, durum (bekliyor, görüldü, kapandı) ve rehberin yazdığı mesajlar. Ad, sınıf (ayar kapalıysa), duygu etiketi, görüntü ve ses yazılmaz. Kurallar başka alan yazılmasına izin vermez.
+Firebase'e yalnızca şunlar yazılır: rastgele kod (K-7QX4 gibi), zaman, durum (bekliyor, görüldü, kapandı), rehberin yazdığı mesajlar, öğrencinin yazdığı mesajlar (yazılı soru açıksa), rehberin ürettiği katılım kodları (P-7QX4M gibi) ve öğrenci yazarsa bildirimdeki katılım kodu. Ad, duygu etiketi, görüntü ve ses yazılmaz. Sınıf düzeyi yalnızca öğrenci kendisi seçerse yazılır (isteğe bağlı). Kurallar başka alan yazılmasına izin vermez.
 
-Sınıf düzeyi sorusu `js/config.js` içinde `SINIF_DUZEYI_SOR: false` ile kapalıdır. Hocadan ve gerekirse MEB'den onay gelmeden açma.
+Sınıf düzeyi sorusu danışman öğretmenin onayıyla açıldı (`js/config.js` içinde `SINIF_DUZEYI_SOR: true`). Öğrenci "Söylemek istemiyorum"u seçerse hiçbir şey yazılmaz. Kapatmak istersen `false` yap.
 
 ## 4. Okul interneti CDN'i engellerse
 
@@ -52,3 +52,27 @@ Yüz modeli dosyaları internetten iner. Okul engellerse:
 - Kod üretmeyi sınırlayan bir koruma yok. Birisi sürekli bildirim gönderirse panel dolar. Gerekirse sonradan eklenir.
 - Seans sonu öz bildirim formu MEB onaylı kâğıt form olarak kalıyor, uygulamada yok.
 - Arduino bağlantısı yalnızca Chrome ve Edge'de çalışır.
+
+## 6. Yazılı soru ya da dilek (açık, deneme sürecinde)
+
+Öğrenci, aldığı kodla rehber öğretmene adını yazmadan yazılı soru ya da dilek gönderebilir, rehber öğretmen de aynı kodun altından cevap yazar (`js/config.js` içinde `YAZILI_SORU: true`).
+
+**Bu özellik öğrenciye söz verir.** Ekranda "mesajlar anlık izlenmiyor ama rehber öğretmen her okul günü bakar" yazıyor. Bu yüzden panel her okul günü kontrol edilmeli, bir yedek görevli olmalı ve anonim yazıda risk görülürse izlenecek adımlar yazılı olmalı (`EmotiSense_Yazili_Soru_ve_Ihbar_Protokolu`). Protokol rehberlik servisinin onayından geçene kadar özellik deneme amaçlıdır; gerçek öğrencilere duyurulmamalıdır.
+
+Ekranda ayrıca "Adını ya da seni tanıtacak bir bilgi yazma" ve "acil durumda 112" uyarıları görünür. Kapanmış bir talebe yazı gönderilemez.
+
+**Veli formuyla ilişkisi:** İmzalı veli onam formu "yalnızca 'yönlendirme talebi var' bildirimi iletilir" diyor. Yazılı mesaj bu kapsamın dışında kalır; pilotta kullanılacaksa okul ve danışman öğretmenle netleştirilir.
+
+**Kapatmak için:** `js/config.js` içinde `YAZILI_SORU: false` yap ve dosyaları yükle. Öğrenci ekranında yazı kutusu çıkmaz, panel mesaj dinlemez. Yazmanın kurallardaki yolunu da kapatmak için Firebase Kurallar bölümüne `ek-kurallar/onceki-kurallar-ozellikler-yokken.json` içeriğini yapıştırıp yayınla (katılım kodu da kapanır).
+
+## 7. Katılım kodu (açık, deneme sürecinde)
+
+Rehber öğretmen panelden "Katılım kodları" ile rastgele kodlar (P-7QX4M gibi) üretir ve katılımcılara dağıtır. Öğrenci bildirim gönderirken kodunu yazar. Böylece aynı kodla gelen bildirimler panelde birbirine bağlanır (takip), kodun kaç talep gönderdiği görünür ve kötüye kullanılan kod tek tuşla engellenir. **Kod isteğe bağlıdır:** boş bırakan öğrenci kodsuz, tamamen anonim bildirim gönderir. Böylece korkan bir çocuk ya da bir arkadaşı için haber veren öğrenci hiçbir zaman engellenmez. Bedeli: kodsuz kanaldaki sahte bildirimler koda göre engellenemez, panelde "kodsuz" görünür ve elle kapatılır.
+
+**Kod ad göstermez.** Sisteme öğrenci adı ya da numarası girilmez. Hangi kodun kime verildiği sistemde tutulmaz. Kodları kâğıda yazıp karıştırarak dağıtın ve bir liste tutmayın. Liste tutulursa anonimlik biter.
+
+**Veli formuyla ilişkisi:** İmzalı formlarda bildirimin "anonim" olduğu yazıyor. Katılım koduyla aynı öğrencinin bildirimleri birbirine bağlanır; yani kodlu bildirim anonim yerine takma adlı olur. Bu fark okul ve danışman öğretmenle netleştirilir.
+
+**Kullanım:** Rehber panelinde "Katılım kodları" ile kodları üret ve dağıt. Kural gereği bildirime yazılan kodun geçerli ve aktif olması gerekir; kod yazılmazsa bildirim kodsuz kabul edilir. Önceden gönderilmiş taleplere dokunulmaz.
+
+**Kapatmak için:** `js/config.js` içinde `KATILIM_KODU: false` yap ve dosyaları yükle. Öğrenci ekranında kod alanı çıkmaz, panelde düğme görünmez.
