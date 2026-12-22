@@ -16,7 +16,7 @@ window.EMOTISENSE = {
   // Açık (deneme sürecinde). Rehber öğretmen panelden "katılım kodu" üretir; öğrenci isterse bildirim gönderirken yazar (boş bırakabilir).
   // Aynı kodla gelen bildirimler rehber panelinde birbirine bağlanır ve kötüye kullanılan kod engellenebilir.
   // Kod ad göstermez; hangi kodun kime verildiği sisteme yazılmaz. KURULUM.md "Katılım kodu" bölümüne bak.
-  KATILIM_KODU: true, OTOMATIK_KOD: false, // true olunca her cihaza rastgele cihaz kodu verilir. Once firebase-kurallari.json Firebase'de yayinlanmali.
+  KATILIM_KODU: true, OTOMATIK_KOD: true, // true olunca her cihaza rastgele cihaz kodu verilir. Once firebase-kurallari.json Firebase'de yayinlanmali.
 
   // Yüz modeli dosyaları sırayla denenir. Okul ağı bunlardan birini engellerse diğerine geçer.
   // Okul internetinde sorun olursa model dosyalarını kendi sitene koyup buraya './models' ekle.
