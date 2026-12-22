@@ -122,9 +122,9 @@
       ul.innerHTML = '<li class="bos">' + (filtre === 'hepsi' ? 'Henüz talep yok.' : 'Bekleyen talep yok. Yeni bir talep gelince burada görünür.') + '</li>';
       return;
     }
-    ul.innerHTML = goster.map(t => `<li><button type="button" class="satir${yeniKodlar.has(t.kod) && t.durum === 'bekliyor' ? ' yeni' : ''}" data-kod="${O.esc(t.kod)}" aria-current="${t.kod === secili}">
+    const satirHtml = t => `<li><button type="button" class="satir${yeniKodlar.has(t.kod) && t.durum === 'bekliyor' ? ' yeni' : ''}" data-kod="${O.esc(t.kod)}" aria-current="${t.kod === secili}">
         <span class="k">${O.esc(t.kod)}</span><span class="z">${O.esc(O.gorece(t.olusturma))}</span>
-        <span class="d">${O.esc(DURUM_AD[t.durum] || '')}${t.sinif ? ', ' + O.esc(t.sinif) + '. sınıf' : ''}${t.katilim ? ', ' + O.esc(t.katilim) : (Store.katilimKodu ? ', kodsuz' : '')}${cevapBekliyor(t.kod) ? ', <b class="soru">öğrenci yazdı, cevap bekliyor</b>' : ''}</span></button></li>`).join('');
+        <span class="d">${O.esc(DURUM_AD[t.durum] || '')}${t.sinif ? ', ' + O.esc(t.sinif) + '. sınıf' : ''}${t.katilim ? ', ' + O.esc(t.katilim) : (Store.katilimKodu ? ', kodsuz' : '')}${cevapBekliyor(t.kod) ? ', <b class="soru">öğrenci yazdı, cevap bekliyor</b>' : ''}</span></button></li>`; const kodlu = Store.katilimKodu ? goster.filter(t => t.katilim) : goster, kodsuz = Store.katilimKodu ? goster.filter(t => !t.katilim) : []; ul.innerHTML = kodlu.map(satirHtml).join('') + (kodsuz.length ? '<li class="bos" style="padding:12px 0 4px"><b>Kodsuz bildirimler (' + kodsuz.length + ')</b><br>Silinmedi, ayrı gösteriliyor.</li>' + kodsuz.map(satirHtml).join('') : '');
   }
   $('satirlar').addEventListener('click', e => {
     const b = e.target.closest('.satir'); if (!b) return;
@@ -162,7 +162,7 @@
         : '<button class="dugme ikincil kucuk" data-durum="bekliyor" type="button">Yeniden aç</button>';
     d.innerHTML = `
       <div class="bilet"><div class="bilet-ust">Randevu kodu</div><div class="bilet-kod" style="font-size:52px">${O.esc(t.kod)}</div>
-        <div class="bilet-alt">Gönderildi: ${O.esc(O.zamanYaz(t.olusturma))}. Durum: ${O.esc(DURUM_AD[t.durum] || '')}.${t.sinif ? ' Sınıf düzeyi: ' + O.esc(t.sinif) + '.' : ''}${t.katilim ? ' Katılım kodu: ' + O.esc(t.katilim) + ' (bu kodla ' + talepSayisi(t.katilim) + ' talep).' : (Store.katilimKodu ? ' Kodsuz bildirim: hiçbir kodla bağlanmaz.' : '')}</div></div>
+        <div class="bilet-alt">Gönderildi: ${O.esc(O.zamanYaz(t.olusturma))}. Durum: ${O.esc(DURUM_AD[t.durum] || '')}.${t.sinif ? ' Sınıf düzeyi: ' + O.esc(t.sinif) + '.' : ''}${t.katilim ? ' Katılım kodu: ' + O.esc(t.katilim) + ' (bu kodla ' + talepSayisi(t.katilim) + ' talep). <button type="button" class="dugme hayalet kucuk" data-kengelle="' + O.esc(t.katilim) + '">Bu kodu engelle</button>' : (Store.katilimKodu ? ' Kodsuz bildirim: hiçbir kodla bağlanmaz.' : '')}</div></div>
       <div class="durum-dugmeler">${dugmeler}</div>
       <div>
         <h2>Mesajlar</h2>
@@ -182,9 +182,9 @@
     });
   }
   $('detay').addEventListener('click', async e => {
-    const dd = e.target.closest('[data-durum]'), hz = e.target.closest('[data-hazir]');
+    const dd = e.target.closest('[data-durum]'), hz = e.target.closest('[data-hazir]'), ke = e.target.closest('[data-kengelle]');
     if (dd) { try { await Store.durumGuncelle(secili, dd.dataset.durum); } catch (x) { O.toast('Durum güncellenemedi.'); } }
-    if (hz) { const ta = $('yazMetin'); ta.value = HAZIR[Number(hz.dataset.hazir)]; ta.focus(); }
+    if (ke) { try { await Store.katilimDurumu(ke.dataset.kengelle, 'engelli'); O.toast('Kod engellendi. Bu kodla yeni bildirim gönderilemez.'); } catch (x) { O.toast('Kod engellenemedi.'); } } if (hz) { const ta = $('yazMetin'); ta.value = HAZIR[Number(hz.dataset.hazir)]; ta.focus(); }
   });
   $('detay').addEventListener('submit', async e => {
     e.preventDefault();
