@@ -105,8 +105,8 @@
   function ekraniSifirla() {
     mevcut = null;
     $('yuz').innerHTML = '';
-    $('duyguAd').textContent = 'Henüz analiz yok';
-    $('duyguAciklama').textContent = 'Kamerayı aç ve yüzünü göster.';
+    $('duyguAd').textContent = 'Bugün nasılsın?';
+    $('duyguAciklama').textContent = 'Kamerayı açınca ifadene bakıp bir tahmin yapalım.';
     $('guven').hidden = true;
     $('nefesBtn').hidden = true;
     $('rehberBtn').className = 'dugme';
