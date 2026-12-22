@@ -223,6 +223,8 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .sayfa, .detay, .defter-liste, dialog { color: var(--murekkep); --soluk: #566580; }
 .sayfa, .detay, .defter-liste { background: linear-gradient(180deg, #FFFFFF, #F5F8FF); border-color: rgba(150, 175, 255, .55); box-shadow: 0 0 0 1px rgba(90, 120, 255, .2), 0 30px 80px -24px rgba(40, 80, 255, .65); }
 .marka { color: #fff; }
+.marka-isaret { display: inline-block; vertical-align: middle; margin: -4px 10px 0 0; flex: none; }
+.ust { align-items: center; }
 .marka span { color: #8FA9FF; background: linear-gradient(90deg, #A9BCFF, #6F8DFF); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .ust nav a { color: var(--y-acik); }
 .dugme { background: linear-gradient(180deg, #3A66FF, #2347D9); border-color: #1F3FC4; box-shadow: 0 8px 22px -8px rgba(35, 71, 217, .8); }
