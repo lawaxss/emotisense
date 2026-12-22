@@ -8,6 +8,16 @@ window.EMOTISENSE = {
   // Danışman öğretmenin onayıyla açıldı. Öğrenci istemezse "Söylemek istemiyorum" seçer.
   SINIF_DUZEYI_SOR: true,
 
+  // Açık (deneme sürecinde). Öğrenci, aldığı kodla rehber öğretmene adını yazmadan yazılı soru ya da dilek gönderebilir.
+  // Ekranda "rehber öğretmen her okul günü bakar" yazar: panel her okul günü kontrol edilmeli. KURULUM.md "Yazılı soru" bölümüne bak.
+  // Kapatmak için false yap; öğrenci ekranında yazı kutusu çıkmaz, rehber paneli mesaj dinlemez.
+  YAZILI_SORU: true,
+
+  // Açık (deneme sürecinde). Rehber öğretmen panelden "katılım kodu" üretir; öğrenci isterse bildirim gönderirken yazar (boş bırakabilir).
+  // Aynı kodla gelen bildirimler rehber panelinde birbirine bağlanır ve kötüye kullanılan kod engellenebilir.
+  // Kod ad göstermez; hangi kodun kime verildiği sisteme yazılmaz. KURULUM.md "Katılım kodu" bölümüne bak.
+  KATILIM_KODU: true,
+
   // Yüz modeli dosyaları sırayla denenir. Okul ağı bunlardan birini engellerse diğerine geçer.
   // Okul internetinde sorun olursa model dosyalarını kendi sitene koyup buraya './models' ekle.
   KUTUPHANE_ADRESLERI: [
