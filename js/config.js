@@ -5,8 +5,8 @@ window.EMOTISENSE = {
   MOD: 'firebase',
 
   // true yaparsan öğrenciye bildirim öncesi isteğe bağlı "Kaçıncı sınıfsın?" sorulur.
-  // MEB onaylı metinde sınıf düzeyi yok. Hocadan ve gerekirse MEB'den onay gelmeden true yapma.
-  SINIF_DUZEYI_SOR: false,
+  // Danışman öğretmenin onayıyla açıldı. Öğrenci istemezse "Söylemek istemiyorum" seçer.
+  SINIF_DUZEYI_SOR: true,
 
   // Yüz modeli dosyaları sırayla denenir. Okul ağı bunlardan birini engellerse diğerine geçer.
   // Okul internetinde sorun olursa model dosyalarını kendi sitene koyup buraya './models' ekle.
