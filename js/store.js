@@ -1,5 +1,6 @@
 // Ortak veri katmanı. Sayfalar yalnızca window.Store'u kullanır, hangi modda olduğunu bilmez.
-// Saklanan tek şey: rastgele kod, zaman, durum ve rehberin yazdığı mesajlar.
+// Saklanan tek şey: rastgele kod, zaman, durum ve rehberin yazdığı mesajlar
+// (YAZILI_SORU açıksa öğrencinin yazdığı mesajlar da; varsayılan kapalı).
 // Ad, sınıf numarası (ayar kapalıysa), duygu etiketi, görüntü ya da ses ASLA saklanmaz.
 (function () {
   const CFG = window.EMOTISENSE || {};
@@ -7,6 +8,13 @@
   const ALFABE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // I, O, 0, 1 yok: karışmasın
   const KOD_DESENI = /^K-[A-HJ-NP-Z2-9]{4}$/;
 
+  function rastgeleKatilimKodu() {
+    const b = new Uint32Array(5);
+    crypto.getRandomValues(b);
+    let k = 'P-';
+    for (let i = 0; i < 5; i++) k += ALFABE[b[i] % ALFABE.length];
+    return k;
+  }
   function rastgeleKod() {
     const b = new Uint32Array(4);
     crypto.getRandomValues(b);
@@ -47,6 +55,11 @@
       if (d.talepler[kod]) return false;
       const t = { olusturma: Date.now(), durum: 'bekliyor' };
       if (ekstra && ekstra.sinif) t.sinif = ekstra.sinif;
+      if (ekstra && ekstra.katilim) {
+        const k = (d.katilimKodlari || {})[ekstra.katilim];
+        if (!k || k.durum !== 'aktif') throw new Error('KATILIM_GECERSIZ');
+        t.katilim = ekstra.katilim;
+      }
       d.talepler[kod] = t;
       yerelYaz(d);
       return true;
@@ -69,6 +82,30 @@
       yerelYaz(d);
     },
     mesajlariDinle(kod, cb) { return yerelAbone(d => (d.mesajlar[kod] || []).slice(), cb); },
+    async ogrenciMesajiYaz(kod, metin) {
+      const d = yerelOku();
+      if (!d.talepler[kod] || d.talepler[kod].durum === 'kapandi') throw new Error('Talep yok ya da kapalı.');
+      (d.mesajlar[kod] = d.mesajlar[kod] || []).push({ metin, zaman: Date.now(), yazan: 'ogrenci' });
+      yerelYaz(d);
+    },
+    tumMesajlariDinle(cb) { return yerelAbone(d => d.mesajlar || {}, cb); },
+    async katilimKodlariUret(adet, haric) {
+      const d = yerelOku(), k = d.katilimKodlari = d.katilimKodlari || {}, yeni = [];
+      while (yeni.length < adet) {
+        const kod = rastgeleKatilimKodu();
+        if (k[kod] || (haric && haric.has(kod))) continue;
+        k[kod] = { olusturma: Date.now(), durum: 'aktif' }; yeni.push(kod);
+      }
+      yerelYaz(d); return yeni;
+    },
+    katilimKodlariniDinle(cb) {
+      return yerelAbone(d => Object.keys(d.katilimKodlari || {}).map(k => Object.assign({ kod: k }, d.katilimKodlari[k]))
+        .sort((a, b) => b.olusturma - a.olusturma || (a.kod < b.kod ? -1 : 1)), cb);
+    },
+    async katilimDurumu(kod, durum) {
+      const d = yerelOku();
+      if (d.katilimKodlari && d.katilimKodlari[kod]) { d.katilimKodlari[kod].durum = durum; yerelYaz(d); }
+    },
     ayarlarDinle(cb) { return yerelAbone(d => d.ayarlar || {}, cb); },
     async ayarlariKaydet(a) { const d = yerelOku(); d.ayarlar = a; yerelYaz(d); },
     // Yerel modda giriş yoktur; panel demo olarak açılır.
@@ -108,6 +145,7 @@
     async talepOlustur(kod, ekstra) {
       const t = { olusturma: FB.database.ServerValue.TIMESTAMP, durum: 'bekliyor' };
       if (ekstra && ekstra.sinif) t.sinif = ekstra.sinif;
+      if (ekstra && ekstra.katilim) t.katilim = ekstra.katilim;
       try { await db.ref('talepler/' + kod).set(t); return true; }
       catch (e) {
         if (e && /PERMISSION_DENIED/i.test(e.code + e.message)) return false; // kod çakışması: kural reddetti
@@ -138,6 +176,36 @@
       const f = r.on('value', s => cb(dizi(s.val()).sort((a, b) => a.zaman - b.zaman)));
       return () => r.off('value', f);
     },
+    async ogrenciMesajiYaz(kod, metin) {
+      await db.ref('mesajlar/' + kod).push({ metin, zaman: FB.database.ServerValue.TIMESTAMP, yazan: 'ogrenci' });
+    },
+    async katilimKodlariUret(adet, haric) {
+      const yeni = [], upd = {};
+      while (yeni.length < adet) {
+        const kod = rastgeleKatilimKodu();
+        if (upd[kod] || (haric && haric.has(kod))) continue;
+        upd[kod] = { olusturma: FB.database.ServerValue.TIMESTAMP, durum: 'aktif' }; yeni.push(kod);
+      }
+      await db.ref('katilimKodlari').update(upd); return yeni;
+    },
+    katilimKodlariniDinle(cb) {
+      const r = db.ref('katilimKodlari');
+      const f = r.on('value', s => {
+        const v = s.val() || {};
+        cb(Object.keys(v).map(k => Object.assign({ kod: k }, v[k])).sort((a, b) => b.olusturma - a.olusturma || (a.kod < b.kod ? -1 : 1)));
+      }, err => cb(null, err));
+      return () => r.off('value', f);
+    },
+    async katilimDurumu(kod, durum) { await db.ref('katilimKodlari/' + kod).update({ durum }); },
+    tumMesajlariDinle(cb) {
+      const r = db.ref('mesajlar');
+      const f = r.on('value', s => {
+        const v = s.val() || {}, o = {};
+        Object.keys(v).forEach(k => { o[k] = dizi(v[k]).sort((a, b) => a.zaman - b.zaman); });
+        cb(o);
+      }, err => cb(null, err));
+      return () => r.off('value', f);
+    },
     ayarlarDinle(cb) {
       const r = db.ref('ayarlar');
       const f = r.on('value', s => cb(s.val() || {}));
@@ -151,16 +219,37 @@
 
   const arka = MOD === 'firebase' ? fire : yerel;
 
+  // Yazılı soru özelliği: ayar kapalıyken hiçbir yazma yolu açık değildir.
+  const YAZILI = CFG.YAZILI_SORU === true;
+  const KATILIM = CFG.KATILIM_KODU === true;
   window.Store = Object.assign({}, arka, {
     mod: MOD,
+    yaziliSoru: YAZILI,
+    ogrenciMesajiYaz: YAZILI
+      ? async (kod, metin) => {
+          metin = String(metin || '').trim();
+          if (!metin || metin.length > 500) throw new Error('Mesaj boş ya da 500 karakterden uzun.');
+          return arka.ogrenciMesajiYaz(kod, metin);
+        }
+      : () => Promise.reject(new Error('Yazılı soru özelliği kapalı.')),
+    tumMesajlariDinle: YAZILI ? arka.tumMesajlariDinle : () => () => {},
+    katilimKodu: KATILIM,
+    katilimKodlariUret: KATILIM
+      ? async (adet, haric) => arka.katilimKodlariUret(Math.min(100, Math.max(1, Math.floor(Number(adet) || 0))), haric)
+      : () => Promise.reject(new Error('Katılım kodu özelliği kapalı.')),
+    katilimKodlariniDinle: KATILIM ? arka.katilimKodlariniDinle : () => () => {},
+    katilimDurumu: KATILIM ? arka.katilimDurumu : () => Promise.reject(new Error('Katılım kodu özelliği kapalı.')),
     kodDesenineUyar: k => KOD_DESENI.test(k),
     // Çakışma olursa yeni kod dener. Başarılı olunca kodu döndürür.
     async yeniTalep(ekstra) {
-      for (let i = 0; i < 6; i++) {
+      if (!KATILIM && ekstra && ekstra.katilim) { ekstra = Object.assign({}, ekstra); delete ekstra.katilim; }
+      const katilimli = !!(ekstra && ekstra.katilim);
+      for (let i = 0; i < (katilimli ? 3 : 6); i++) {
         const kod = rastgeleKod();
         if (await arka.talepOlustur(kod, ekstra)) return kod;
       }
-      throw new Error('Kod üretilemedi, tekrar dene.');
+      // Katılım koduyla denerken kuralın reddetmesi, kod çakışmasından çok geçersiz ya da engelli kod demektir.
+      throw new Error(katilimli ? 'KATILIM_GECERSIZ' : 'Kod üretilemedi, tekrar dene.');
     }
   });
 })();
