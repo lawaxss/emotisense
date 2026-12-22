@@ -56,7 +56,7 @@
   const O = Ortak, $ = id => document.getElementById(id);
   const kod = O.kodPaneliKur($('kodPaneli'));
   $('kodPaneli').insertAdjacentHTML('afterbegin', '<h2 style="margin-bottom:12px">Rehber öğretmenden mesaj var mı?</h2>');
-  const k = new URLSearchParams(location.search).get('kod'); if (k) kod.goster(k);
+  const k = new URLSearchParams(location.search).get('kod');
 
   function ciz(a) {
     a = a || {};
@@ -65,7 +65,7 @@
     const d = $('servisDuyuru'); d.hidden = !a.duyuru; d.textContent = a.duyuru || '';
   }
   ciz({});
-  Store.init().then(() => Store.ayarlarDinle(ciz)).catch(e => { $('servisSaat').textContent = e.message; });
+  Store.init().then(() => { Store.ayarlarDinle(ciz); if (k) kod.goster(k); }).catch(e => { $('servisSaat').textContent = e.message; });
 })();
 </script>
 </body>
