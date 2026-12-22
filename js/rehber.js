@@ -11,6 +11,8 @@
   let talepler = [], secili = null, seciliDurum = null, filtre = 'bekleyen';
   let bilinen = null, yeniKodlar = new Set(), iptalListe = null, iptalAyar = null, iptalMesaj = null;
   let ayarlar = {};
+  let tumMesaj = {}, iptalTum = null, soruBilinen = null;   // yalnızca YAZILI_SORU açıkken kullanılır
+  let katilimlar = [], iptalKatilim = null;                 // yalnızca KATILIM_KODU açıkken kullanılır
   let ses = localStorage.getItem('emotisense_ses') !== '0';
 
   // ------------------------------------------------------------------ OTURUM
@@ -22,6 +24,8 @@
     if (!u) {
       if (iptalListe) iptalListe(); if (iptalAyar) iptalAyar();
       iptalListe = iptalAyar = null; bilinen = null; secili = null;
+      if (iptalTum) iptalTum(); iptalTum = null; soruBilinen = null; tumMesaj = {};
+      if (iptalKatilim) iptalKatilim(); iptalKatilim = null; katilimlar = [];
       return;
     }
     $('oturumBilgi').textContent = u.email || '';
@@ -30,6 +34,9 @@
       iptalListe = Store.talepleriDinle(listeGeldi);
       iptalAyar = Store.ayarlarDinle(a => { ayarlar = a || {}; });
     }
+    if (Store.yaziliSoru && !iptalTum) iptalTum = Store.tumMesajlariDinle(tumGeldi);
+    $('katilimBtn').hidden = !Store.katilimKodu;
+    if (Store.katilimKodu && !iptalKatilim) iptalKatilim = Store.katilimKodlariniDinle(katilimGeldi);
   }
 
   function listeGeldi(liste, hata) {
@@ -42,10 +49,62 @@
       const yeni = liste.filter(t => !bilinen.has(t.kod));
       if (yeni.length) { yeni.forEach(t => { bilinen.add(t.kod); yeniKodlar.add(t.kod); }); bip(); O.toast(yeni.length === 1 ? 'Yeni talep geldi: ' + yeni[0].kod : yeni.length + ' yeni talep geldi.'); }
     }
-    sayimCiz(); listeCiz();
+    sayimCiz(); listeCiz(); katilimCiz();
     const t = talepler.find(x => x.kod === secili);
     if (t && t.durum !== seciliDurum) detayCiz();   // yalnızca durum değiştiyse yeniden çiz: yazılan mesaj silinmesin
   }
+
+  // ------------------------------------------------- ÖĞRENCİ SORULARI (YAZILI_SORU bayrağıyla açılır)
+  function cevapBekliyor(kod) {
+    const m = tumMesaj[kod];
+    return !!(m && m.length && m[m.length - 1].yazan === 'ogrenci');
+  }
+  function tumGeldi(o, hata) {
+    if (hata || !o) return;
+    tumMesaj = o;
+    const sayi = {};
+    Object.keys(o).forEach(k => { sayi[k] = o[k].filter(x => x.yazan === 'ogrenci').length; });
+    if (soruBilinen === null) soruBilinen = sayi;
+    else {
+      const yeni = Object.keys(sayi).filter(k => sayi[k] > (soruBilinen[k] || 0));
+      soruBilinen = sayi;
+      if (yeni.length) { bip(); O.toast(yeni.length === 1 ? 'Yeni soru geldi: ' + yeni[0] : yeni.length + ' talepte yeni soru var.'); }
+    }
+    listeCiz();
+  }
+
+  // ------------------------------------------------ KATILIM KODLARI (KATILIM_KODU bayrağıyla açılır)
+  const talepSayisi = p => talepler.filter(t => t.katilim === p).length;
+  function katilimGeldi(liste, hata) {
+    if (hata || !liste) return;
+    katilimlar = liste;
+    katilimCiz();
+  }
+  function katilimCiz() {
+    if (!Store.katilimKodu) return;
+    const tb = $('katilimSatirlar'); if (!tb) return;
+    const gonderen = new Set(talepler.filter(t => t.katilim).map(t => t.katilim)).size;
+    $('katilimOzet').textContent = katilimlar.length + ' kod, ' + katilimlar.filter(k => k.durum === 'aktif').length + ' aktif. Bildirim gönderen farklı kod sayısı: ' + gonderen + '. Kodsuz bildirim: ' + talepler.filter(t => !t.katilim).length + '.';
+    tb.innerHTML = katilimlar.length ? katilimlar.map(k => {
+      const ts = talepler.filter(t => t.katilim === k.kod), son = ts.length ? Math.max.apply(null, ts.map(t => t.olusturma)) : 0;
+      const aktif = k.durum === 'aktif';
+      return `<tr><td class="kodu">${O.esc(k.kod)}</td><td>${aktif ? 'Aktif' : 'Engelli'}</td><td>${ts.length}</td><td class="son">${son ? O.esc(O.zamanYaz(son)) : '-'}</td>
+        <td><button type="button" class="dugme hayalet kucuk" data-kkod="${O.esc(k.kod)}" data-kdurum="${aktif ? 'engelli' : 'aktif'}">${aktif ? 'Engelle' : 'Yeniden aç'}</button></td></tr>`;
+    }).join('') : '<tr><td colspan="5">Henüz kod yok.</td></tr>';
+  }
+  $('katilimBtn').onclick = () => { $('kYeni').hidden = true; katilimCiz(); $('katilimDlg').showModal(); };
+  $('kKapat').onclick = () => $('katilimDlg').close();
+  $('kUret').onclick = async () => {
+    try {
+      const yeni = await Store.katilimKodlariUret(Number($('kAdet').value), new Set(katilimlar.map(k => k.kod)));
+      $('kYeni').hidden = false; $('kYeniListe').value = yeni.join('\n'); $('kYeniListe').rows = Math.min(12, yeni.length);
+      O.toast(yeni.length + ' kod üretildi.');
+    } catch (x) { O.toast('Kodlar üretilemedi.'); }
+  };
+  $('katilimSatirlar').addEventListener('click', async e => {
+    const b = e.target.closest('[data-kkod]'); if (!b) return;
+    try { await Store.katilimDurumu(b.dataset.kkod, b.dataset.kdurum); } catch (x) { O.toast('Güncellenemedi.'); }
+  });
 
   // ------------------------------------------------------------------ LİSTE
   function sayimCiz() {
@@ -58,14 +117,14 @@
   }
   function listeCiz() {
     const ul = $('satirlar');
-    const goster = talepler.filter(t => filtre === 'hepsi' || t.durum === 'bekliyor');
+    const goster = talepler.filter(t => filtre === 'hepsi' || t.durum === 'bekliyor' || cevapBekliyor(t.kod));
     if (!goster.length) {
       ul.innerHTML = '<li class="bos">' + (filtre === 'hepsi' ? 'Henüz talep yok.' : 'Bekleyen talep yok. Yeni bir talep gelince burada görünür.') + '</li>';
       return;
     }
     ul.innerHTML = goster.map(t => `<li><button type="button" class="satir${yeniKodlar.has(t.kod) && t.durum === 'bekliyor' ? ' yeni' : ''}" data-kod="${O.esc(t.kod)}" aria-current="${t.kod === secili}">
         <span class="k">${O.esc(t.kod)}</span><span class="z">${O.esc(O.gorece(t.olusturma))}</span>
-        <span class="d">${O.esc(DURUM_AD[t.durum] || '')}${t.sinif ? ', ' + O.esc(t.sinif) + '. sınıf' : ''}</span></button></li>`).join('');
+        <span class="d">${O.esc(DURUM_AD[t.durum] || '')}${t.sinif ? ', ' + O.esc(t.sinif) + '. sınıf' : ''}${t.katilim ? ', ' + O.esc(t.katilim) : (Store.katilimKodu ? ', kodsuz' : '')}${cevapBekliyor(t.kod) ? ', <b class="soru">öğrenci yazdı, cevap bekliyor</b>' : ''}</span></button></li>`).join('');
   }
   $('satirlar').addEventListener('click', e => {
     const b = e.target.closest('.satir'); if (!b) return;
@@ -103,7 +162,7 @@
         : '<button class="dugme ikincil kucuk" data-durum="bekliyor" type="button">Yeniden aç</button>';
     d.innerHTML = `
       <div class="bilet"><div class="bilet-ust">Randevu kodu</div><div class="bilet-kod" style="font-size:52px">${O.esc(t.kod)}</div>
-        <div class="bilet-alt">Gönderildi: ${O.esc(O.zamanYaz(t.olusturma))}. Durum: ${O.esc(DURUM_AD[t.durum] || '')}.${t.sinif ? ' Sınıf düzeyi: ' + O.esc(t.sinif) + '.' : ''}</div></div>
+        <div class="bilet-alt">Gönderildi: ${O.esc(O.zamanYaz(t.olusturma))}. Durum: ${O.esc(DURUM_AD[t.durum] || '')}.${t.sinif ? ' Sınıf düzeyi: ' + O.esc(t.sinif) + '.' : ''}${t.katilim ? ' Katılım kodu: ' + O.esc(t.katilim) + ' (bu kodla ' + talepSayisi(t.katilim) + ' talep).' : (Store.katilimKodu ? ' Kodsuz bildirim: hiçbir kodla bağlanmaz.' : '')}</div></div>
       <div class="durum-dugmeler">${dugmeler}</div>
       <div>
         <h2>Mesajlar</h2>
@@ -117,7 +176,9 @@
       </form>`;
     iptalMesaj = Store.mesajlariDinle(t.kod, m => {
       const ul = $('mesajListe'); if (!ul) return;
-      ul.innerHTML = m.length ? m.map(x => `<li><span>${O.esc(x.metin)}</span><time>${O.esc(O.zamanYaz(x.zaman))}</time></li>`).join('') : '<li>Henüz mesaj yok.</li>';
+      ul.innerHTML = m.length ? m.map(x => x.yazan === 'ogrenci'
+        ? `<li class="ogrenci"><b class="kim">Öğrenci yazdı</b><span>${O.esc(x.metin)}</span><time>${O.esc(O.zamanYaz(x.zaman))}</time></li>`
+        : `<li><span>${O.esc(x.metin)}</span><time>${O.esc(O.zamanYaz(x.zaman))}</time></li>`).join('') : '<li>Henüz mesaj yok.</li>';
     });
   }
   $('detay').addEventListener('click', async e => {
@@ -155,9 +216,10 @@
 
   $('csvBtn').onclick = () => {
     const iki = n => String(n).padStart(2, '0');
-    const satirlar = [['kod', 'tarih', 'durum', 'sinif']].concat(talepler.slice().reverse().map(t => {
+    const ek = !!Store.katilimKodu;
+    const satirlar = [['kod', 'tarih', 'durum', 'sinif'].concat(ek ? ['katilim'] : [])].concat(talepler.slice().reverse().map(t => {
       const d = new Date(t.olusturma);
-      return [t.kod, d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()) + ' ' + iki(d.getHours()) + ':' + iki(d.getMinutes()), DURUM_AD[t.durum] || t.durum, t.sinif || ''];
+      return [t.kod, d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()) + ' ' + iki(d.getHours()) + ':' + iki(d.getMinutes()), DURUM_AD[t.durum] || t.durum, t.sinif || ''].concat(ek ? [t.katilim || ''] : []);
     }));
     const blob = new Blob(['\ufeff' + satirlar.map(s => s.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); const b = new Date();
