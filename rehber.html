@@ -60,6 +60,7 @@
 
     <div class="araclar">
       <button class="dugme ikincil kucuk" id="ayarBtn" type="button">Servis saatlerini düzenle</button>
+      <button class="dugme ikincil kucuk" id="katilimBtn" type="button" hidden>Katılım kodları</button>
       <button class="dugme ikincil kucuk" id="csvBtn" type="button">Talep sayılarını indir (CSV)</button>
       <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="sesAcik"> Yeni talepte sesli uyarı</label>
     </div>
@@ -78,6 +79,19 @@
     <button class="dugme" id="ayKaydet" type="button">Kaydet</button>
   </div>
   <p class="dialog-not">Bu sistem tanı koymaz, risk puanı üretmez ve acil müdahale yapmaz.</p>
+</dialog>
+
+<dialog id="katilimDlg" aria-labelledby="katilimBaslik">
+  <h2 id="katilimBaslik">Katılım kodları</h2>
+  <p class="ipucu">Her katılımcıya bir kod verilir. Aynı kodla gelen bildirimler birbirine bağlanır ama kod adı göstermez. Hangi kodun kime verildiğini sisteme yazmayın.</p>
+  <div class="alan" style="margin-top:14px"><label for="kAdet">Kaç kod üretilsin? (en fazla 100)</label>
+    <div class="kod-satiri"><input id="kAdet" type="number" min="1" max="100" value="10" inputmode="numeric"><button class="dugme ikincil" id="kUret" type="button">Kod üret</button></div></div>
+  <div class="alan" id="kYeni" hidden style="margin-top:12px"><label for="kYeniListe">Yeni kodlar (kâğıda yazıp dağıtın)</label>
+    <textarea id="kYeniListe" readonly rows="5"></textarea></div>
+  <p class="ipucu" id="katilimOzet"></p>
+  <div class="tablo-kaydir"><table class="kod-tablo"><thead><tr><th>Kod</th><th>Durum</th><th>Talep</th><th class="son">Son talep</th><th></th></tr></thead><tbody id="katilimSatirlar"></tbody></table></div>
+  <div class="dialog-dugmeler"><button class="dugme" id="kKapat" type="button">Kapat</button></div>
+  <p class="dialog-not">Engellenen kodla yeni bildirim gönderilemez. Eski talepler olduğu gibi kalır.</p>
 </dialog>
 
 <script src="js/config.js"></script>
