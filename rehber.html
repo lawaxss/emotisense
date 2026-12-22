@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rehber paneli | EmotiSense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+
+<header class="ust">
+  <a class="marka" href="index.html">Emoti<span>Sense</span></a>
+  <nav aria-label="Sayfalar">
+    <a href="index.html">Duygu analizi</a>
+    <a href="rehber.html" aria-current="page">Rehber paneli</a>
+    <a href="randevu.html">Rehberlik servisi</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Giriş (yalnızca Firebase modunda) -->
+  <section class="sayfa giris-sayfa" id="girisBolum" hidden>
+    <h1 style="font-size:30px">Rehber paneli girişi</h1>
+    <p class="ipucu">Bu panel yalnızca rehber öğretmen içindir.</p>
+    <form id="girisForm">
+      <div class="alan"><label for="eposta">E-posta</label><input id="eposta" type="email" autocomplete="username" required></div>
+      <div class="alan"><label for="sifre">Şifre</label><input id="sifre" type="password" autocomplete="current-password" required></div>
+      <p class="hata" id="girisHata" role="alert" hidden></p>
+      <button class="dugme" type="submit">Giriş yap</button>
+    </form>
+  </section>
+
+  <!-- Panel -->
+  <section class="panel" id="panelBolum" hidden>
+    <div id="demoNotu" class="sim-banner" hidden style="margin:0 0 16px;padding-left:16px">Demo modu: bu panel yalnızca bu tarayıcıdaki talepleri gösterir ve giriş istemez. Öğrenci sayfasını başka bir sekmede aç.</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px">
+      <h1>Bekleyen talepler</h1>
+      <p><span id="oturumBilgi" class="ipucu"></span> <button class="dugme hayalet kucuk" id="cikisBtn" type="button" hidden>Çıkış yap</button></p>
+    </div>
+    <div class="sayim" aria-live="polite">
+      <div><b id="sBekleyen">0</b><span>bekleyen</span></div>
+      <div><b id="sBugun">0</b><span>bugün gelen</span></div>
+      <div><b id="sToplam">0</b><span>toplam talep</span></div>
+    </div>
+    <p class="hata" id="panelHata" role="alert" hidden></p>
+
+    <div class="defter">
+      <div class="defter-liste">
+        <div class="filtre" role="group" aria-label="Filtre">
+          <button type="button" id="fBekleyen" aria-pressed="true">Bekleyenler</button>
+          <button type="button" id="fHepsi" aria-pressed="false">Tümü</button>
+        </div>
+        <ul class="satirlar" id="satirlar"></ul>
+      </div>
+      <div class="detay" id="detay"></div>
+    </div>
+
+    <div class="araclar">
+      <button class="dugme ikincil kucuk" id="ayarBtn" type="button">Servis saatlerini düzenle</button>
+      <button class="dugme ikincil kucuk" id="csvBtn" type="button">Talep sayılarını indir (CSV)</button>
+      <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="sesAcik"> Yeni talepte sesli uyarı</label>
+    </div>
+    <p class="panel-not">Bu panelde öğrenci adı yoktur. Talepler yalnızca rastgele kodla görünür. Öğrenci servise gelip kodunu söylerse seni tanır; ayrıca sormak ya da kayıt tutmak sizin ve okulun işleyişine bağlıdır. İndirilen dosyada yalnızca kod, tarih ve durum bulunur.</p>
+  </section>
+</main>
+
+<dialog id="ayarDlg" aria-labelledby="ayarBaslik">
+  <h2 id="ayarBaslik">Servis saatleri ve duyuru</h2>
+  <p class="ipucu">Bu bilgiler öğrencilerin gördüğü Rehberlik servisi sayfasında yayınlanır.</p>
+  <div class="alan"><label for="ayYer">Servis nerede?</label><input id="ayYer" maxlength="120" placeholder="Örnek: Zemin kat, kütüphanenin yanı"></div>
+  <div class="alan"><label for="aySaat">Servis saatleri</label><textarea id="aySaat" maxlength="400" placeholder="Örnek: Pazartesi ve Çarşamba 10:00-12:00 ve 13:00-15:00"></textarea></div>
+  <div class="alan"><label for="ayDuyuru">Duyuru (isteğe bağlı)</label><textarea id="ayDuyuru" maxlength="400"></textarea></div>
+  <div class="dialog-dugmeler">
+    <button class="dugme hayalet" id="ayVazgec" type="button">Vazgeç</button>
+    <button class="dugme" id="ayKaydet" type="button">Kaydet</button>
+  </div>
+  <p class="dialog-not">Bu sistem tanı koymaz, risk puanı üretmez ve acil müdahale yapmaz.</p>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ortak.js"></script>
+<script src="js/rehber.js"></script>
+</body>
+</html>

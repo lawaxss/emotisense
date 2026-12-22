@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rehberlik servisi | EmotiSense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+
+<header class="ust">
+  <a class="marka" href="index.html">Emoti<span>Sense</span></a>
+  <nav aria-label="Sayfalar">
+    <a href="index.html">Duygu analizi</a>
+    <a href="randevu.html" aria-current="page">Rehberlik servisi</a>
+  </nav>
+</header>
+
+<main class="tek-sutun">
+  <section class="sayfa">
+    <h1>Rehberlik servisi</h1>
+    <div id="servisBilgi">
+      <h2 style="margin-top:20px">Servis nerede, ne zaman açık?</h2>
+      <p class="servis-bilgi" id="servisYer"></p>
+      <p class="servis-bilgi" id="servisSaat"></p>
+      <p class="duyuru" id="servisDuyuru" hidden></p>
+    </div>
+  </section>
+
+  <section class="sayfa">
+    <h2>Kodlu randevu nasıl işler?</h2>
+    <ol class="adimlar">
+      <li>EmotiSense'te "Rehber öğretmene bildirim gönder" düğmesine bas.</li>
+      <li>Ekranda çıkan kodu not et. Örnek: K-7QX4.</li>
+      <li>Müsait olduğunda servise gidip kodu söyle. Adını söylemek istersen sen söylersin, sistem seni tanımaz.</li>
+    </ol>
+    <p class="ipucu" style="margin-top:14px">Gitmek zorunda değilsin. Rehber öğretmen sana kodunla mesaj yazmış olabilir, aşağıdan bakabilirsin.</p>
+  </section>
+
+  <section class="sayfa" id="kodPaneli"></section>
+
+  <section class="sayfa">
+    <h2>Şu an sakinleşmek istiyorsan</h2>
+    <p style="margin-top:8px">Duygu analizi sayfasındaki 4-4-6 nefes egzersizi iki dakikada yapılır. <a href="index.html">Duygu analizi sayfasına dön</a>.</p>
+  </section>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ortak.js"></script>
+<script>
+(function () {
+  const O = Ortak, $ = id => document.getElementById(id);
+  const kod = O.kodPaneliKur($('kodPaneli'));
+  $('kodPaneli').insertAdjacentHTML('afterbegin', '<h2 style="margin-bottom:12px">Rehber öğretmenden mesaj var mı?</h2>');
+  const k = new URLSearchParams(location.search).get('kod'); if (k) kod.goster(k);
+
+  function ciz(a) {
+    a = a || {};
+    $('servisYer').textContent = a.yer || '';
+    $('servisSaat').textContent = a.saatler || 'Servis saatleri henüz girilmedi. Okulda rehber öğretmene sor ya da okul panosuna bak.';
+    const d = $('servisDuyuru'); d.hidden = !a.duyuru; d.textContent = a.duyuru || '';
+  }
+  ciz({});
+  Store.init().then(() => Store.ayarlarDinle(ciz)).catch(e => { $('servisSaat').textContent = e.message; });
+})();
+</script>
+</body>
+</html>

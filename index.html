@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmotiSense</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+
+<header class="ust">
+  <a class="marka" href="index.html">Emoti<span>Sense</span></a>
+  <nav aria-label="Sayfalar">
+    <a href="index.html" aria-current="page">Duygu analizi</a>
+    <a href="randevu.html">Rehberlik servisi</a>
+  </nav>
+</header>
+
+<div id="simBanner" class="sim-banner" hidden></div>
+
+<main class="sahne">
+  <section aria-label="Kamera">
+    <div class="kamera-cerceve">
+      <video id="video" autoplay muted playsinline hidden></video>
+      <canvas id="kutu" hidden></canvas>
+      <div class="kamera-bos" id="kameraBos">
+        <strong>Kamera kapalı</strong>
+        <span>Kamerayı açtığında yüz ifaden burada görünür.</span>
+      </div>
+      <div class="kamera-rozet" id="rozet" hidden></div>
+    </div>
+    <div class="kamera-satir">
+      <button class="dugme" id="kameraAc" type="button" disabled>Kamerayı aç</button>
+      <button class="dugme ikincil" id="kameraKapat" type="button" hidden>Kamerayı kapat</button>
+      <button class="dugme ikincil" id="arduinoBtn" type="button">Arduino bağla</button>
+    </div>
+    <p class="kamera-not" id="modelDurum">Duygu modeli yükleniyor…</p>
+    <p class="kamera-not">Görüntü yalnızca bu cihazda işlenir. Kaydedilmez ve hiçbir yere gönderilmez.</p>
+    <div id="simAraclar" class="kaynak-izgara" hidden></div>
+  </section>
+
+  <section class="sayfa" aria-label="Duygu ve destek">
+    <div>
+      <div class="duygu-satir">
+        <div id="yuz"></div>
+        <div>
+          <h1 id="duyguAd">Henüz analiz yok</h1>
+          <p class="duygu-aciklama" id="duyguAciklama">Kamerayı aç ve yüzünü göster.</p>
+        </div>
+      </div>
+      <div class="guven" id="guven" hidden>
+        <span>Tahmin gücü</span>
+        <div class="guven-cubuk"><i id="guvenDolgu"></i></div>
+        <span id="guvenYuzde">0%</span>
+      </div>
+      <p class="tahmin-notu" style="margin-top:10px">Bu bir tahmindir, kesin ölçüm değildir. Sen nasıl hissettiğini en iyi sen bilirsin.</p>
+    </div>
+
+    <div class="ayrac" id="kaynakBolum" hidden>
+      <h2>Bu duygu nereden geliyor?</h2>
+      <div class="kaynak-izgara" id="kaynakIzgara"></div>
+    </div>
+
+    <div class="ayrac destek" id="destekBolum" hidden>
+      <h2 id="destekBaslik"></h2>
+      <p id="destekGovde"></p>
+      <ul id="destekAdimlar"></ul>
+      <p class="ipucu" id="duraklatNotu" hidden>Analiz bu duyguda duruyor. Devam etmek için "İyiyim, teşekkürler" düğmesine bas.</p>
+    </div>
+
+    <div class="ayrac" id="eylemBolum">
+      <div class="eylemler">
+        <button class="dugme ikincil" id="nefesBtn" type="button" hidden>Nefes egzersizi yap</button>
+        <button class="dugme" id="rehberBtn" type="button">Rehber öğretmene bildirim gönder</button>
+        <button class="dugme hayalet" id="iyiyimBtn" type="button" hidden>İyiyim, teşekkürler</button>
+      </div>
+      <p class="ipucu">Bildirim göndermek tamamen senin kararın. Adın ya da duygu bilgin iletilmez.</p>
+    </div>
+
+    <div class="ayrac" id="kodPaneli"></div>
+  </section>
+</main>
+
+<!-- Rehbere bildirim -->
+<dialog id="rehberDlg" aria-labelledby="rehberBaslik">
+  <div id="rehberSor">
+    <h2 id="rehberBaslik">Rehber öğretmene bildirim gönder</h2>
+    <ul class="liste-isaret" style="margin-top:14px">
+      <li>Rehber öğretmene yalnızca "yönlendirme talebi var" bilgisi ve rastgele bir kod gider.</li>
+      <li>Adın, sınıfın, duygu bilgin ve görüntün gönderilmez.</li>
+      <li>Rehber öğretmene gidip kodunu söylersen seni tanır. Gitmek zorunda değilsin.</li>
+    </ul>
+    <div class="alan" id="sinifAlani" hidden style="margin-top:16px">
+      <label for="sinifSec">Kaçıncı sınıftasın? (istersen boş bırak)</label>
+      <select id="sinifSec"><option value="">Söylemek istemiyorum</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+    </div>
+    <p class="uyari" id="rehberHata" hidden></p>
+    <div class="dialog-dugmeler" style="margin-top:20px">
+      <button class="dugme hayalet" id="rehberVazgec" type="button">Şimdi değil</button>
+      <button class="dugme" id="rehberGonder" type="button">Bildirimi gönder</button>
+    </div>
+  </div>
+  <div id="rehberTamam" hidden>
+    <h2>Bildirim gönderildi</h2>
+    <div class="bilet" style="margin-top:16px">
+      <div class="bilet-ust">Randevu kodun</div>
+      <div class="bilet-kod" id="biletKod">K-XXXX</div>
+      <div class="bilet-alt">Servise gidip bu kodu söylemen yeterli. Kodu bir yere not et.</div>
+    </div>
+    <p>Rehber öğretmen sana yazarsa mesaj bu sayfada, kodunu girdiğin yerde görünür. Bu adımı atmak cesaret ister.</p>
+    <div class="dialog-dugmeler"><button class="dugme" id="rehberKapat" type="button">Tamam</button></div>
+  </div>
+  <p class="dialog-not">Bu sistem tanı koymaz, risk puanı üretmez ve acil müdahale yapmaz. Acil bir durumda yakınındaki bir yetişkine söyle ya da 112'yi ara.</p>
+</dialog>
+
+<!-- Nefes egzersizi -->
+<dialog id="nefesDlg" aria-labelledby="nefesBaslik">
+  <h2 id="nefesBaslik">4-4-6 nefes egzersizi</h2>
+  <p>Dört saniye nefes al, dört saniye tut, altı saniye ver. Beş tur yaklaşık bir buçuk dakika sürer.</p>
+  <div class="nefes-sahne"><div class="nefes-daire" id="nefesDaire"><div><b id="nefesAsama">Hazır</b><span id="nefesSayac">·</span></div></div></div>
+  <p class="nefes-ilerleme" id="nefesTur" aria-live="polite">0 / 5 tur</p>
+  <div class="dialog-dugmeler">
+    <button class="dugme" id="nefesBasla" type="button">Başla</button>
+    <button class="dugme ikincil" id="nefesDur" type="button" hidden>Durdur</button>
+    <button class="dugme hayalet" id="nefesKapat" type="button">Kapat</button>
+  </div>
+  <p class="dialog-not">Bu sistem tanı koymaz, risk puanı üretmez ve acil müdahale yapmaz. Acil bir durumda yakınındaki bir yetişkine söyle ya da 112'yi ara.</p>
+</dialog>
+
+<script src="js/config.js"></script>
+<script src="js/senaryolar.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ortak.js"></script>
+<script src="js/ogrenci.js"></script>
+</body>
+</html>
