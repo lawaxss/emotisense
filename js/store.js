@@ -57,7 +57,7 @@
       if (ekstra && ekstra.sinif) t.sinif = ekstra.sinif;
       if (ekstra && ekstra.katilim) {
         const k = (d.katilimKodlari || {})[ekstra.katilim];
-        if (!k || k.durum !== 'aktif') throw new Error('KATILIM_GECERSIZ');
+        if (k ? k.durum !== 'aktif' : !(CFG.OTOMATIK_KOD && /^T-[A-HJ-NP-Z2-9]{5}$/.test(ekstra.katilim))) throw new Error('KATILIM_GECERSIZ');
         t.katilim = ekstra.katilim;
       }
       d.talepler[kod] = t;
@@ -104,7 +104,7 @@
     },
     async katilimDurumu(kod, durum) {
       const d = yerelOku();
-      if (d.katilimKodlari && d.katilimKodlari[kod]) { d.katilimKodlari[kod].durum = durum; yerelYaz(d); }
+      d.katilimKodlari = d.katilimKodlari || {}; if (d.katilimKodlari[kod]) d.katilimKodlari[kod].durum = durum; else d.katilimKodlari[kod] = { olusturma: Date.now(), durum }; yerelYaz(d);
     },
     ayarlarDinle(cb) { return yerelAbone(d => d.ayarlar || {}, cb); },
     async ayarlariKaydet(a) { const d = yerelOku(); d.ayarlar = a; yerelYaz(d); },
@@ -196,7 +196,7 @@
       }, err => cb(null, err));
       return () => r.off('value', f);
     },
-    async katilimDurumu(kod, durum) { await db.ref('katilimKodlari/' + kod).update({ durum }); },
+    async katilimDurumu(kod, durum) { const r = db.ref('katilimKodlari/' + kod), s = await r.once('value'); if (s.exists()) await r.update({ durum }); else await r.set({ olusturma: FB.database.ServerValue.TIMESTAMP, durum }); },
     tumMesajlariDinle(cb) {
       const r = db.ref('mesajlar');
       const f = r.on('value', s => {
@@ -233,7 +233,7 @@
         }
       : () => Promise.reject(new Error('Yazılı soru özelliği kapalı.')),
     tumMesajlariDinle: YAZILI ? arka.tumMesajlariDinle : () => () => {},
-    katilimKodu: KATILIM,
+    katilimKodu: KATILIM, cihazKodu: () => { const A = 'emotisense_cihaz_kodu'; try { const v = localStorage.getItem(A); if (/^T-[A-HJ-NP-Z2-9]{5}$/.test(v)) return v; } catch (e) {} const b = new Uint32Array(5); crypto.getRandomValues(b); let k = 'T-'; for (let i = 0; i < 5; i++) k += ALFABE[b[i] % ALFABE.length]; try { localStorage.setItem(A, k); } catch (e) {} return k; },
     katilimKodlariUret: KATILIM
       ? async (adet, haric) => arka.katilimKodlariUret(Math.min(100, Math.max(1, Math.floor(Number(adet) || 0))), haric)
       : () => Promise.reject(new Error('Katılım kodu özelliği kapalı.')),
