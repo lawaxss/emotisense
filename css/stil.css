@@ -213,6 +213,36 @@ dialog #toast { display: none; }
 .kod-tablo th, .kod-tablo td { text-align: left; padding: 8px 8px; border-bottom: 1.5px solid var(--cizgi); white-space: nowrap; }
 .kod-tablo .kodu { font: 800 17px var(--baslik); letter-spacing: .05em; }
 #kAdet { width: 110px; }
+/* ================================================================ TEMA: derin mavi
+   Koyu mavi ışıklı zemin, beyaz kartlar, tek parlak vurgu: sarı randevu bileti.
+   Bu blok silinirse site önceki defter kâğıdı görünümüne döner. */
+:root { --lacivert: #2347D9; --zemin: #050A2E; --y-acik: #EAF0FF; --s-acik: #B4C3F2; }
+html { background: var(--zemin); }
+body { background: none; color: var(--y-acik); --soluk: var(--s-acik); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%231B3BFF' stop-opacity='0'/%3E%3Cstop offset='.5' stop-color='%233358FF' stop-opacity='1'/%3E%3Cstop offset='1' stop-color='%237C98FF' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter id='b' x='-30%' y='-30%' width='160%' height='160%'%3E%3CfeGaussianBlur stdDeviation='30'/%3E%3C/filter%3E%3Cfilter id='c' x='-10%' y='-10%' width='120%' height='120%'%3E%3CfeGaussianBlur stdDeviation='2.5'/%3E%3C/filter%3E%3C/defs%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-120 800 C 300 720 540 430 880 370 S 1320 160 1580 40' stroke='url(%23a)' stroke-width='130' filter='url(%23b)' opacity='.85'/%3E%3Cpath d='M-120 880 C 360 790 660 540 1000 490 S 1360 320 1580 230' stroke='url(%23a)' stroke-width='70' filter='url(%23b)' opacity='.7'/%3E%3Cpath d='M-100 720 C 280 650 560 370 910 310 S 1330 110 1560 -10' stroke='url(%23a)' stroke-width='3.5' filter='url(%23c)' opacity='1'/%3E%3Cpath d='M-100 780 C 330 710 610 460 950 410 S 1350 230 1560 120' stroke='url(%23a)' stroke-width='2' opacity='.6'/%3E%3Cpath d='M-100 840 C 340 760 640 520 980 470 S 1360 300 1560 200' stroke='url(%23a)' stroke-width='1.5' opacity='.4'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat, radial-gradient(60% 45% at 88% 8%, rgba(52,92,255,.5), transparent 70%), radial-gradient(55% 45% at 6% 100%, rgba(22,52,235,.5), transparent 70%), linear-gradient(160deg, #07104A 0%, #050A2E 55%, #030620 100%); }
+.sayfa, .detay, .defter-liste, dialog { color: var(--murekkep); --soluk: #566580; }
+.sayfa, .detay, .defter-liste { background: linear-gradient(180deg, #FFFFFF, #F5F8FF); border-color: rgba(150, 175, 255, .55); box-shadow: 0 0 0 1px rgba(90, 120, 255, .2), 0 30px 80px -24px rgba(40, 80, 255, .65); }
+.marka { color: #fff; }
+.marka span { color: #8FA9FF; background: linear-gradient(90deg, #A9BCFF, #6F8DFF); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.ust nav a { color: var(--y-acik); }
+.dugme { background: linear-gradient(180deg, #3A66FF, #2347D9); border-color: #1F3FC4; box-shadow: 0 8px 22px -8px rgba(35, 71, 217, .8); }
+.dugme:hover { background: linear-gradient(180deg, #4A73FF, #2A52EE); }
+.dugme.ikincil { background: #fff; color: #1F3FC4; border-color: rgba(35, 71, 217, .55); box-shadow: none; }
+.dugme.ikincil:hover { background: #E8EEFF; }
+.dugme.hayalet { background: transparent; border-color: transparent; color: inherit; box-shadow: none; }
+.dugme.tehlike { background: #fff; box-shadow: none; }
+.guven-cubuk i { background: linear-gradient(90deg, #2347D9, #6F8DFF); }
+.kamera-cerceve { background: radial-gradient(120% 90% at 85% 0%, #1B3BD0 0%, rgba(27, 59, 208, 0) 58%), linear-gradient(160deg, #0B1666, #050A33 70%); box-shadow: 0 0 0 1.5px rgba(120, 150, 255, .5), 0 30px 80px -20px rgba(45, 85, 255, .7), inset 0 0 60px rgba(40, 80, 255, .18); }
+.sistem-notu { background: rgba(4, 8, 40, .94); color: #DCE6FF; border-top: 1.5px solid rgba(120, 150, 255, .45); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.sistem-notu button { color: var(--bilet); }
+dialog { box-shadow: 0 0 0 1px rgba(120, 150, 255, .35), 0 30px 90px rgba(10, 30, 200, .55); }
+dialog::backdrop { background: rgba(3, 6, 34, .78); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+#toast { border: 1px solid rgba(130, 160, 255, .5); background: #0B1450; }
+.sim-banner { color: var(--murekkep); }
+#panelHata { color: #FF9DAE; }
+.hata, .uyari { overflow-wrap: anywhere; }
+.giris-sayfa form { grid-template-columns: minmax(0, 1fr); }
+:focus-visible { outline: 3px solid #2347D9; outline-offset: 3px; box-shadow: 0 0 0 3px #fff !important; }
 @media (max-width: 560px) {
   .kod-tablo .son { display: none; }
   .kod-tablo th, .kod-tablo td { padding: 8px 5px; }
