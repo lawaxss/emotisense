@@ -91,11 +91,17 @@
     <ul class="liste-isaret" style="margin-top:14px">
       <li>Rehber öğretmene "yönlendirme talebi var" bilgisi ve rastgele bir kod gider.</li>
       <li>Adın, duygu bilgin ve görüntün gönderilmez.</li>
+      <li id="katilimNotu" hidden>Katılım kodunu yazarsan rehber öğretmen aynı kodla gelen bildirimleri birbirine bağlayabilir, ama kod adını göstermez. Yazmazsan bildirimin hiçbir şeye bağlanmaz.</li>
       <li>Rehber öğretmene gidip kodunu söylersen seni tanır. Gitmek zorunda değilsin.</li>
     </ul>
     <div class="alan" id="sinifAlani" hidden style="margin-top:16px">
       <label for="sinifSec">Kaçıncı sınıftasın? Seçersen rehbere sınıf düzeyin gider (boş bırakabilirsin).</label>
       <select id="sinifSec"><option value="">Söylemek istemiyorum</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+    </div>
+    <div class="alan" id="katilimAlani" hidden style="margin-top:16px">
+      <label for="katilimGiris">Katılım kodun (yoksa ya da yazmak istemiyorsan boş bırak)</label>
+      <input id="katilimGiris" maxlength="7" placeholder="P-7QX4M" inputmode="text" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <p class="ipucu">Rehber öğretmenin sana verdiği kod. Kod olmadan da bildirim gönderebilirsin.</p>
     </div>
     <p class="uyari" id="rehberHata" hidden></p>
     <div class="dialog-dugmeler" style="margin-top:20px">
