@@ -168,7 +168,7 @@
     $('rehberSor').hidden = false; $('rehberTamam').hidden = true; $('rehberHata').hidden = true;
     $('rehberGonder').disabled = false; $('sinifAlani').hidden = !CFG.SINIF_DUZEYI_SOR;
     $('sinifSec').value = ''; /* her açılışta varsayılan: söylemek istemiyorum */
-    $('katilimAlani').hidden = !CFG.KATILIM_KODU; $('katilimNotu').hidden = !CFG.KATILIM_KODU; $('katilimGiris').value = '';
+    $('katilimAlani').hidden = !CFG.KATILIM_KODU; $('katilimNotu').hidden = !CFG.KATILIM_KODU; $('katilimGiris').value = ''; if (CFG.KATILIM_KODU && CFG.OTOMATIK_KOD) { $('katilimGiris').value = Store.cihazKodu(); $('katilimNotu').textContent = 'Bu cihaza rastgele bir kod verildi, ad değildir. Rehber öğretmen aynı kodla gelen bildirimleri birbirine bağlayabilir ama kodun kime ait olduğunu bilmez. İstersen kodu silip kodsuz gönderebilirsin.'; document.querySelector('label[for=katilimGiris]').textContent = 'Bu cihazın rastgele kodu (silersen bildirimin kodsuz gider)'; $('katilimAlani').querySelector('.ipucu').textContent = 'Kendiliğinden verildi. Silip boş gönderirsen bildirim hiçbir koda bağlanmaz.'; }
     dlg.showModal();
   }
   async function rehberGonder() {
@@ -178,7 +178,7 @@
       katilim = $('katilimGiris').value.trim().toUpperCase();
       if (/^[A-Z2-9]{5}$/.test(katilim)) katilim = 'P-' + katilim;
       // Boş bırakmak serbest: kodsuz bildirim tamamen anonim gider.
-      if (katilim && !/^P-[A-HJ-NP-Z2-9]{5}$/.test(katilim)) { hata.hidden = false; hata.textContent = 'Kod bu biçimde değil. Örnek: P-7QX4M. İstersen boş bırakıp gönderebilirsin.'; return; }
+      if (katilim && !/^[PT]-[A-HJ-NP-Z2-9]{5}$/.test(katilim)) { hata.hidden = false; hata.textContent = 'Kod bu biçimde değil. Örnek: P-7QX4M. İstersen boş bırakıp gönderebilirsin.'; return; }
     }
     btn.disabled = true; hata.hidden = true;
     try {
@@ -191,7 +191,7 @@
     } catch (e) {
       const h = $('rehberHata'); h.hidden = false;
       h.textContent = e && e.message === 'KATILIM_GECERSIZ'
-        ? 'Katılım kodu geçmiyor. Kodu kontrol et ya da boş bırakıp gönder.'
+        ? (CFG.OTOMATIK_KOD ? 'Bu kod şu an geçmiyor. Kodu silip boş bırakarak gönderebilirsin.' : 'Katılım kodu geçmiyor. Kodu kontrol et ya da boş bırakıp gönder.')
         : 'Bildirim gönderilemedi. İnternet bağlantını kontrol edip tekrar dene.';
       btn.disabled = false;
     }
