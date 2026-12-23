@@ -21,7 +21,7 @@
           ".validate": "auth != null && newData.isNumber()"
         },
         "katilim": {
-          ".validate": "newData.isString() && newData.val().matches(/^[PT]-[A-HJ-NP-Z2-9]{5}$/) && (data.exists() || root.child('katilimKodlari').child(newData.val()).child('durum').val() == 'aktif' || (newData.val().matches(/^T-.*/) && root.child('katilimKodlari').child(newData.val()).child('durum').val() != 'engelli'))"
+          ".validate": "newData.isString() && (newData.val().matches(/^[PT]-[A-HJ-NP-Z2-9]{5}$/) || newData.val().matches(/^[a-z]{3,8}-[a-hj-km-np-z2-9]{4}$/)) && (data.exists() || root.child('katilimKodlari').child(newData.val()).child('durum').val() == 'aktif' || ((newData.val().matches(/^T-.*/) || newData.val().matches(/^[a-z]{3,8}-.*/)) && root.child('katilimKodlari').child(newData.val()).child('durum').val() != 'engelli'))"
         },
         "$diger": {
           ".validate": false
@@ -60,7 +60,7 @@
       ".read": "auth != null",
       "$p": {
         ".write": "auth != null",
-        ".validate": "$p.matches(/^[PT]-[A-HJ-NP-Z2-9]{5}$/) && newData.hasChildren(['olusturma', 'durum'])",
+        ".validate": "($p.matches(/^[PT]-[A-HJ-NP-Z2-9]{5}$/) || $p.matches(/^[a-z]{3,8}-[a-hj-km-np-z2-9]{4}$/)) && newData.hasChildren(['olusturma', 'durum'])",
         "olusturma": {
           ".validate": "newData.isNumber()"
         },
