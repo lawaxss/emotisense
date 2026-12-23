@@ -175,10 +175,11 @@
     const btn = $('rehberGonder'), hata = $('rehberHata');
     let katilim = '';
     if (CFG.KATILIM_KODU) {
-      katilim = $('katilimGiris').value.trim().toUpperCase();
+      const yazilan = $('katilimGiris').value.trim(), etiket = Store.etiketDuzelt(yazilan);
+      katilim = etiket || yazilan.toUpperCase();
       if (/^[A-Z2-9]{5}$/.test(katilim)) katilim = 'P-' + katilim;
       // Boş bırakmak serbest: kodsuz bildirim tamamen anonim gider.
-      if (katilim && !/^[PT]-[A-HJ-NP-Z2-9]{5}$/.test(katilim)) { hata.hidden = false; hata.textContent = 'Kod bu biçimde değil. Örnek: P-7QX4M. İstersen boş bırakıp gönderebilirsin.'; return; }
+      if (katilim && !etiket && !/^[PT]-[A-HJ-NP-Z2-9]{5}$/.test(katilim)) { hata.hidden = false; hata.textContent = 'Kod bu biçimde değil. Örnek: ghost-4f7k ya da P-7QX4M. İstersen boş bırakıp gönderebilirsin.'; return; }
     }
     btn.disabled = true; hata.hidden = true;
     try {
