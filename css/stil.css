@@ -452,3 +452,6 @@ dialog::backdrop { background: rgba(3, 6, 34, .78); -webkit-backdrop-filter: blu
 #nefesDlg .nefes-daire.faz-tut { background: radial-gradient(circle at 38% 34%, #FFFBE8, #FFCF33 75%); box-shadow: 0 0 70px 20px rgba(255, 207, 51, .5); }
 #nefesDlg .nefes-daire.faz-ver { background: radial-gradient(circle at 38% 34%, #FFFBE8, #5FD3A5 75%); box-shadow: 0 0 50px 8px rgba(95, 211, 165, .45); }
 #igMenu .dialog-not, #igDlg .dialog-not, #nefesDlg .dialog-not { border-top-color: rgba(180, 200, 255, .35); }
+
+/* Dar ekranda kod kutusu tam satir olur, kodun son harfi kesilmez. */
+@media (max-width: 440px) { .kod-satiri { flex-wrap: wrap; } .kod-satiri input, .kod-satiri .dugme { flex: 1 1 100%; width: 100%; } }
