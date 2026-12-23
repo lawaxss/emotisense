@@ -49,7 +49,7 @@
       const yeni = liste.filter(t => !bilinen.has(t.kod));
       if (yeni.length) { yeni.forEach(t => { bilinen.add(t.kod); yeniKodlar.add(t.kod); }); bip(); O.toast(yeni.length === 1 ? 'Yeni talep geldi: ' + yeni[0].kod : yeni.length + ' yeni talep geldi.'); }
     }
-    sayimCiz(); listeCiz(); katilimCiz();
+    sayimCiz(); listeCiz(); katilimCiz(); if (!secili) detayCiz();
     const t = talepler.find(x => x.kod === secili);
     if (t && t.durum !== seciliDurum) detayCiz();   // yalnızca durum değiştiyse yeniden çiz: yazılan mesaj silinmesin
   }
@@ -151,7 +151,7 @@
     const t = talepler.find(x => x.kod === secili);
     if (!t) {
       seciliDurum = null;
-      d.innerHTML = '<p class="bos" style="padding:0">Soldan bir talep seç. Burada kodu, durumu ve mesaj yazma alanı görünür.</p>';
+      d.innerHTML = '<p class="bos" style="padding:0">Listeden bir talep seç. Burada kodu, durumu ve mesaj yazma alanı görünür.</p>';
       return;
     }
     seciliDurum = t.durum;
