@@ -110,6 +110,10 @@ a { color: var(--lacivert); }
 .bilet-ust { font-size: 15px; font-weight: 700; }
 .bilet-kod { font: 800 clamp(46px, 11vw, 68px)/1.05 var(--baslik); letter-spacing: .07em; margin: 4px 0 10px; user-select: all; } .bilet-kod.uzun { font-size: clamp(20px, 7vw, 44px); letter-spacing: .04em; white-space: nowrap; }
 .bilet-alt { border-top: 2px dashed rgba(20,33,61,.4); padding-top: 12px; font-size: 16px; }
+.bilet-kopya { display: inline-block; margin: 0 0 14px; padding: 9px 18px; min-height: 44px; font: 700 16px var(--yazi); color: var(--murekkep); background: rgba(255,255,255,.6); border: 2px solid var(--murekkep); border-radius: 12px; cursor: pointer; }
+.bilet-kopya:hover { background: #fff; }
+.bilet-kopya[disabled] { cursor: default; }
+.metin-dugme { font: inherit; background: none; border: 0; padding: 8px 2px; margin: -8px 0; color: var(--lacivert); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 
 /* --------------------------------------------------------------- KOD PANELİ */
 .kod-formu label { display: block; font-weight: 700; margin-bottom: 6px; }

@@ -286,6 +286,7 @@
       const yazi = $('yaziAlani').hidden ? '' : $('rehberYazi').value.trim();
       if (yazi) { try { await Store.ogrenciMesajiYaz(kod, yazi); O.toast('Yazın rehber öğretmene gitti.'); } catch (x) { O.toast('Bildirimin gitti ama yazın gönderilemedi. Aşağıdan yeniden yazabilirsin.'); } }
       $('biletKod').textContent = kod; $('biletKod').classList.toggle('uzun', kod.length > 6);
+      if ($('biletHatirla')) $('biletHatirla').hidden = !(O.sonKod && O.sonKod.yaz(kod));
       $('rehberSor').hidden = true; $('rehberTamam').hidden = false; if (O.kodSigdir) O.kodSigdir($('biletKod'));
       kodPaneli.goster(kod);
     } catch (e) {
@@ -365,6 +366,13 @@
   $('davetCevap').onclick = () => { $('kodPaneli').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('kodGiris').focus({ preventScroll: true }); };
   $('rehberVazgec').onclick = () => dlg.close();
   $('rehberGonder').onclick = rehberGonder;
+  if ($('biletKopyala') && O.kopyala) $('biletKopyala').onclick = async () => {
+    const d = $('biletKopyala'); d.disabled = true;
+    const ok = await O.kopyala($('biletKod').textContent.trim());
+    if (!ok && window.getSelection) window.getSelection().selectAllChildren($('biletKod'));
+    d.textContent = ok ? 'Kopyalandı' : 'Kopyalanamadı, kodu seçtim';
+    setTimeout(() => { d.textContent = 'Kodu kopyala'; d.disabled = false; }, 2200);
+  };
   $('rehberKapat').onclick = () => { dlg.close(); $('kodPaneli').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
   $('nefesBtn').onclick = () => $('nefesDlg').showModal();
   $('nefesBasla').onclick = nefesBasla; $('nefesDur').onclick = () => nefesDur(false);

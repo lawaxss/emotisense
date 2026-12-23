@@ -91,6 +91,37 @@
     goruldu: 'Rehber öğretmen talebini gördü.',
     kapandi: 'Bu talep kapatıldı.'
   };
+  // ----------------------------------------- RANDEVU KODU: CİHAZDA TUT, KOPYALA
+  // Son randevu kodu bu cihazın tarayıcısında 14 gün tutulur; kod kutusu kendiliğinden dolar.
+  // Depolama kapalıysa (gizli sekme gibi) hiçbir şey bozulmaz, kod yalnızca hatırlanmaz.
+  const SON_KOD_ANAHTAR = 'emotisense_son_randevu_kodu', SON_KOD_OMUR = 14 * 24 * 3600 * 1000;
+  const kodGecerli = k => typeof k === 'string' && (window.Store && Store.kodDesenineUyar ? Store.kodDesenineUyar(k) : /^K-[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4})?$/.test(k));
+  const sonKod = {
+    oku() {
+      try {
+        const v = JSON.parse(localStorage.getItem(SON_KOD_ANAHTAR) || 'null');
+        if (v && kodGecerli(v.kod) && Date.now() - v.zaman < SON_KOD_OMUR) return v.kod;
+        if (v) localStorage.removeItem(SON_KOD_ANAHTAR);
+      } catch (e) { /* depolama kapalı */ }
+      return '';
+    },
+    yaz(kod) {
+      if (!kodGecerli(kod)) return false;
+      try { localStorage.setItem(SON_KOD_ANAHTAR, JSON.stringify({ kod, zaman: Date.now() })); return true; } catch (e) { return false; }
+    },
+    sil() { try { localStorage.removeItem(SON_KOD_ANAHTAR); } catch (e) { /* önemli değil */ } }
+  };
+  async function kopyala(metin) {
+    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(metin); return true; } } catch (e) { /* aşağıdaki yöntemi dene */ }
+    try {
+      const t = document.createElement('textarea');
+      t.value = metin; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      (document.querySelector('dialog[open]') || document.body).appendChild(t);
+      t.select(); t.setSelectionRange(0, metin.length);
+      const ok = document.execCommand('copy'); t.remove(); return ok;
+    } catch (e) { return false; }
+  }
+
   function kodPaneliKur(kok) {
     kok.innerHTML = `
       <form class="kod-formu" autocomplete="off">
@@ -100,11 +131,19 @@
           <button type="submit" class="dugme ikincil">Göster</button>
         </div>
         <p id="kodIpucu" class="ipucu">Bildirim gönderirken aldığın kodu yaz. Rehber öğretmenin mesajı varsa burada görünür.</p>
+        <p id="kodHatirla" class="ipucu" hidden>Kodun bu cihazda hazır. <button type="button" class="metin-dugme" id="kodSil">Bu cihazdan sil</button></p>
       </form>
       <div class="kod-sonuc" aria-live="polite"></div>`;
     const form = kok.querySelector('form'), giris = kok.querySelector('input'), sonuc = kok.querySelector('.kod-sonuc');
     let iptal = [];
     function temizle() { iptal.forEach(f => f && f()); iptal = []; }
+    // Bu cihazda kayıtlı son kod varsa kutuya yazılır. "Göster"e basmak yeter.
+    const hatirla = kok.querySelector('#kodHatirla'), hazirKod = sonKod.oku();
+    if (hazirKod) { giris.value = hazirKod; hatirla.hidden = false; }
+    kok.querySelector('#kodSil').addEventListener('click', () => {
+      sonKod.sil(); giris.value = ''; temizle(); sonuc.innerHTML = ''; hatirla.hidden = true;
+      toast('Kod bu cihazdan silindi.');
+    });
 
     const SORU_FORMU = `
       <form class="soru-formu" autocomplete="off" hidden>
@@ -144,6 +183,7 @@
         if (durum === undefined) return;
         if (sf) sf.hidden = !(durum && durum.durum !== 'kapandi');
         if (durum === null) { ust.innerHTML = '<p class="uyari">Bu kodla bir talep bulunamadı. Kodu kontrol et.</p>'; return; }
+        if (sonKod.yaz(kod)) hatirla.hidden = false;
         ust.innerHTML = `<p class="durum-yazi durum-${esc(durum.durum)}">${esc(DURUM_YAZI[durum.durum] || '')}</p>` +
           (mesajlar.length
             ? '<ul class="mesajlar">' + mesajlar.map(mesajSatiri).join('') + '</ul>'
@@ -170,6 +210,6 @@
     if (!sigdirKuruldu) { sigdirKuruldu = true; window.addEventListener('resize', () => document.querySelectorAll('.bilet-kod.uzun').forEach(sigdir)); }
   }
 
-  window.Ortak = { esc, zamanYaz, gorece, saat, toast, yuz, RENK, YAPAMAZ, kodPaneliKur, kodSigdir };
+  window.Ortak = { esc, zamanYaz, gorece, saat, toast, yuz, RENK, YAPAMAZ, kodPaneliKur, kodSigdir, sonKod, kopyala };
   document.addEventListener('DOMContentLoaded', sistemNotuKur);
 })();

@@ -6,7 +6,7 @@
 <title>EmotiSense</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='esg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234F7BFF'/%3E%3Cstop offset='1' stop-color='%231F3FD0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 5H48a11 11 0 0 1 11 11V37a11 11 0 0 1-11 11H31L19 59V48h-3A11 11 0 0 1 5 37V16A11 11 0 0 1 16 5z' fill='url(%23esg)'/%3E%3Ccircle cx='24' cy='24' r='3.4' fill='%23fff'/%3E%3Ccircle cx='40' cy='24' r='3.4' fill='%23fff'/%3E%3Cpath d='M22 33.5c5.2 6.4 14.8 6.4 20 0' fill='none' stroke='%23FFCF33' stroke-width='4.6' stroke-linecap='round'/%3E%3Ccircle cx='55' cy='10' r='8' fill='%23FF5A4D' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#050A2E">
-<link rel="stylesheet" href="css/stil.css?v=20261223e">
+<link rel="stylesheet" href="css/stil.css?v=20261223f">
 </head>
 <body>
 
@@ -161,9 +161,10 @@
     <div class="bilet" style="margin-top:16px">
       <div class="bilet-ust">Randevu kodun</div>
       <div class="bilet-kod" id="biletKod">K-XXXX-XXXX</div>
-      <div class="bilet-alt">Servise gidip bu kodu söylemen yeterli. Kodu bir yere not et.</div>
+      <button class="bilet-kopya" id="biletKopyala" type="button">Kodu kopyala</button>
+      <div class="bilet-alt">Servise gidip bu kodu söylemen yeterli. Ekran görüntüsü al ya da not et.</div>
     </div>
-    <p>Rehber öğretmen sana yazarsa mesaj bu sayfada, kodunu girdiğin yerde görünür. Bu adımı atmak cesaret ister.</p>
+    <p>Rehber öğretmen sana yazarsa mesaj bu sayfada, kodunu girdiğin yerde görünür.<span id="biletHatirla" hidden> Kodun bu cihazda hazır bekler.</span> Bu adımı atmak cesaret ister.</p>
     <div class="dialog-dugmeler"><button class="dugme" id="rehberKapat" type="button">Tamam</button></div>
   </div>
   <p class="dialog-not">Bu sistem tanı koymaz, risk puanı üretmez ve acil müdahale yapmaz. Acil bir durumda yakınındaki bir yetişkine söyle ya da 112'yi ara.</p>
@@ -183,10 +184,10 @@
   <p class="dialog-not">Bu sistem tanı koymaz, risk puanı üretmez ve acil müdahale yapmaz. Acil bir durumda yakınındaki bir yetişkine söyle ya da 112'yi ara.</p>
 </dialog>
 
-<script src="js/config.js?v=20261223e"></script>
-<script src="js/senaryolar.js?v=20261223e"></script>
-<script src="js/store.js?v=20261223e"></script>
-<script src="js/ortak.js?v=20261223e"></script>
-<script src="js/oyun.js?v=20261223e"></script><script src="js/odalar.js?v=20261223e"></script><script src="js/ogrenci.js?v=20261223e"></script><script src="js/iyi-gelenler.js?v=20261223e"></script><script src="js/guven.js?v=20261223e"></script><script src="js/nabiz.js?v=20261223e"></script>
+<script src="js/config.js?v=20261223f"></script>
+<script src="js/senaryolar.js?v=20261223f"></script>
+<script src="js/store.js?v=20261223f"></script>
+<script src="js/ortak.js?v=20261223f"></script>
+<script src="js/oyun.js?v=20261223f"></script><script src="js/odalar.js?v=20261223f"></script><script src="js/ogrenci.js?v=20261223f"></script><script src="js/iyi-gelenler.js?v=20261223f"></script><script src="js/guven.js?v=20261223f"></script><script src="js/nabiz.js?v=20261223f"></script>
 </body>
 </html>
