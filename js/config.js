@@ -18,6 +18,11 @@ window.EMOTISENSE = {
   // Kod ad göstermez; hangi kodun kime verildiği sisteme yazılmaz. KURULUM.md "Katılım kodu" bölümüne bak.
   KATILIM_KODU: true, OTOMATIK_KOD: true, // true olunca her cihaza rastgele bir etiket verilir (ör. ghost-4f7k). Once firebase-kurallari.json Firebase'de yayinlanmali.
 
+  // Sayfanın üstünde ve oda çıkışında "Rehberine yaz" daveti, bildirimle birlikte yazı gönderme.
+  // DİKKAT: Paneli her okul günü okuyan bir rehber öğretmen yokken AÇMA. Protokol ve veli bilgilendirmesi tamamlanınca true yap.
+  // Kapalıyken nasıl göründüğünü denemek için adresin sonuna ?davet=1 ekle.
+  REHBER_DAVET: false,
+
   // Duygu odaları (kapıdan girilen etkinlikler) ve kamerayla oynanan oyunlar. Danışman öğretmen istemezse false yap, ekranda görünmezler.
   ODALAR: true,
   OYUNLAR: true,

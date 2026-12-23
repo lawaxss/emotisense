@@ -148,7 +148,18 @@
     $('rehberBtn').className = 'dugme';
   }
 
-  function duyguGoster(key, pct) {
+  // Bir ifade biraz sürünce kapı açılır ve öğrenci girene ya da "Başka kapı" diyene kadar sabit kalır.
+  const KAPI_SURESI = 2000, SAKIN_SURESI = 4000;   // sakin yüz herkesin ilk hâli, daha uzun beklenir
+  let kapiBas = 0;
+  function kapiSay(key, hemen) {
+    const sure = key === 'neutral' ? SAKIN_SURESI : KAPI_SURESI, gecen = hemen ? sure : Date.now() - kapiBas;
+    $('kapiSayac').hidden = gecen >= sure; $('kapiSayacDolgu').style.width = Math.min(100, gecen / sure * 100) + '%';
+    if (gecen < sure) return;
+    akisAcik = true; kaynakSecimiAc(key);
+  }
+  function yenidenBak() { akisSifirla(); ekraniSifirla(); olcumSifirla(); }
+
+  function duyguGoster(key, pct, hemen) {
     const E = S[key]; if (!E) return;
     if (akisAcik) return;                       // akış sabit: ekran ortasında değişmesin
     const degisti = mevcut !== key;
@@ -161,10 +172,8 @@
     $('duyguAciklama').textContent = E.aciklama;
     $('guven').hidden = false;
     $('guvenDolgu').style.width = pct + '%'; $('guvenYuzde').textContent = pct + '%';
-    if (!degisti) return;
-    mevcut = key;
-    arduinoGonder(key);
-    kaynakSecimiAc(key);
+    if (degisti) { mevcut = key; kapiBas = Date.now(); arduinoGonder(key); }
+    kapiSay(key, hemen);
   }
 
   // Yansıma: köşedeki yüz, öğrencinin mimiğini o an taklit eder.
@@ -180,7 +189,7 @@
   function kapiGoster(key) {
     const k = $('kapi'); if (!window.EmotiOda || !EmotiOda.ad(key)) { k.hidden = true; return; }
     k.style.setProperty('--oda', O.RENK[key]); $('kapiAd').textContent = EmotiOda.ad(key);
-    $('kamKapiAd').textContent = EmotiOda.ad(key) + ' açıldı'; $('kamKapi').style.setProperty('--oda', O.RENK[key]); $('kamKapi').hidden = !stream;
+    $('kamKapiAd').textContent = EmotiOda.ad(key) + ' açıldı'; $('kamKapi').style.setProperty('--oda', O.RENK[key]); $('kamKapiSatir').hidden = !stream;
     k.hidden = false; k.classList.remove('acildi'); void k.offsetWidth; k.classList.add('acildi');
   }
   function odayaGir() {
@@ -189,7 +198,7 @@
     EmotiOda.ac(key, () => { akisBitir(); });
   }
   function akisBitir() {
-    akisAcik = true; $('kapi').hidden = true; $('kamKapi').hidden = true; $('kaynakBolum').hidden = true; $('destekBolum').hidden = true; $('iyiyimBtn').hidden = true;
+    akisAcik = true; $('kapi').hidden = true; $('kamKapiSatir').hidden = true; $('kaynakBolum').hidden = true; $('destekBolum').hidden = true; $('iyiyimBtn').hidden = true;
     vedaGoster(mevcut); $('vedaBolum').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
@@ -220,7 +229,7 @@
     $('destekAdimlar').innerHTML = s.adimlar.map(a => '<li>' + O.esc(a) + '</li>').join('');
     $('destekGuvenlik').hidden = !s.guvenlik; $('destekGuvenlik').textContent = s.guvenlik || '';
     $('destekBolum').hidden = false;
-    $('duraklatNotu').hidden = !akisAcik;
+    $('duraklatNotu').hidden = false;
     $('iyiyimBtn').textContent = E.agir ? 'Tamam, teşekkürler' : 'İyiyim, teşekkürler';
     $('iyiyimBtn').hidden = false;
   }
@@ -238,21 +247,23 @@
     const v = (S[key] || {}).veda; if (!v || !v.length) return;
     vedaDuygu = key; $('vedaBaslik').textContent = 'Gitmeden'; $('vedaSurpriz').textContent = 'Sürpriz çek'; $('vedaSurpriz').hidden = !window.EmotiOyun;
     $('vedaSoz').textContent = v[Math.floor(Math.random() * v.length)];
-    $('vedaTekrar').hidden = !stream;
+    $('vedaTekrar').hidden = !stream; $('vedaYaz').hidden = !DAVET || $('rehberBtn').disabled;
     $('vedaBolum').hidden = false;
   }
 
   function akisSifirla() {
-    akisAcik = false; $('vedaBolum').hidden = true; $('kapi').hidden = true; $('kamKapi').hidden = true;
+    akisAcik = false; $('vedaBolum').hidden = true; $('kapi').hidden = true; $('kamKapiSatir').hidden = true; $('kapiSayac').hidden = true;
     $('kaynakBolum').hidden = true; $('destekBolum').hidden = true; $('iyiyimBtn').hidden = true;
     mevcut = null;       // aynı duygu yeniden algılanırsa akış yeniden başlasın
   }
 
   // ------------------------------------------------------------- REHBER BİLDİRİMİ
   const dlg = $('rehberDlg');
+  const DAVET = CFG.REHBER_DAVET === true || new URLSearchParams(location.search).get('davet') === '1';
   function rehberAc() {
     $('rehberSor').hidden = false; $('rehberTamam').hidden = true; $('rehberHata').hidden = true;
     $('rehberGonder').disabled = false; $('sinifAlani').hidden = !CFG.SINIF_DUZEYI_SOR;
+    $('yaziAlani').hidden = !(DAVET && CFG.YAZILI_SORU); $('rehberYazi').value = '';
     $('sinifSec').value = ''; /* her açılışta varsayılan: söylemek istemiyorum */
     $('katilimAlani').hidden = !CFG.KATILIM_KODU; $('katilimNotu').hidden = !CFG.KATILIM_KODU; $('katilimGiris').value = ''; if (CFG.KATILIM_KODU && CFG.OTOMATIK_KOD) { $('katilimGiris').value = Store.cihazKodu(); $('katilimNotu').textContent = 'Bu cihaza rastgele bir kod verildi, ad değildir. Rehber öğretmen aynı kodla gelen bildirimleri birbirine bağlayabilir ama kodun kime ait olduğunu bilmez. İstersen kodu silip kodsuz gönderebilirsin.'; document.querySelector('label[for=katilimGiris]').textContent = 'Bu cihazın rastgele kodu (silersen bildirimin kodsuz gider)'; $('katilimAlani').querySelector('.ipucu').textContent = 'Kendiliğinden verildi. Silip boş gönderirsen bildirim hiçbir koda bağlanmaz.'; }
     dlg.showModal();
@@ -272,6 +283,8 @@
       const ekstra = CFG.SINIF_DUZEYI_SOR && $('sinifSec').value ? { sinif: Number($('sinifSec').value) } : {};
       if (katilim) ekstra.katilim = katilim;
       const kod = await Store.yeniTalep(ekstra);
+      const yazi = $('yaziAlani').hidden ? '' : $('rehberYazi').value.trim();
+      if (yazi) { try { await Store.ogrenciMesajiYaz(kod, yazi); O.toast('Yazın rehber öğretmene gitti.'); } catch (x) { O.toast('Bildirimin gitti ama yazın gönderilemedi. Aşağıdan yeniden yazabilirsin.'); } }
       $('biletKod').textContent = kod;
       $('rehberSor').hidden = true; $('rehberTamam').hidden = false;
       kodPaneli.goster(kod);
@@ -349,7 +362,7 @@
     SIRA.forEach(k => {
       const x = document.createElement('button');
       x.type = 'button'; x.className = 'kaynak'; x.textContent = 'Simüle et: ' + S[k].ad;
-      x.onclick = () => { akisSifirla(); duyguGoster(k, 80); };
+      x.onclick = () => { akisSifirla(); duyguGoster(k, 80, true); };
       $('simAraclar').appendChild(x);
     });
   }
@@ -363,8 +376,11 @@
   $('iyiyimBtn').onclick = akisBitir;
   $('kapi').onclick = odayaGir; $('kamKapi').onclick = odayaGir;
   $('vedaSurpriz').onclick = surprizCek;
-  $('vedaTekrar').onclick = () => { akisSifirla(); ekraniSifirla(); olcumSifirla(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('baskaKapi').onclick = yenidenBak;
+  $('vedaTekrar').onclick = () => { yenidenBak(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   $('rehberBtn').onclick = rehberAc;
+  $('davet').hidden = !DAVET; $('davetYaz').onclick = rehberAc; $('vedaYaz').onclick = rehberAc;
+  $('davetCevap').onclick = () => { $('kodPaneli').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('kodGiris').focus({ preventScroll: true }); };
   $('rehberVazgec').onclick = () => dlg.close();
   $('rehberGonder').onclick = rehberGonder;
   $('rehberKapat').onclick = () => { dlg.close(); $('kodPaneli').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
@@ -374,7 +390,7 @@
   $('nefesDlg').addEventListener('close', () => nefesDur(false));
 
   Store.init().catch(e => {
-    $('rehberBtn').disabled = true;
+    $('rehberBtn').disabled = true; $('davetYaz').disabled = true;
     const h = document.createElement('p'); h.className = 'uyari'; h.textContent = e.message;
     $('eylemBolum').appendChild(h);
   });

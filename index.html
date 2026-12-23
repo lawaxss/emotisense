@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='esg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234F7BFF'/%3E%3Cstop offset='1' stop-color='%231F3FD0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 5H48a11 11 0 0 1 11 11V37a11 11 0 0 1-11 11H31L19 59V48h-3A11 11 0 0 1 5 37V16A11 11 0 0 1 16 5z' fill='url(%23esg)'/%3E%3Ccircle cx='24' cy='24' r='3.4' fill='%23fff'/%3E%3Ccircle cx='40' cy='24' r='3.4' fill='%23fff'/%3E%3Cpath d='M22 33.5c5.2 6.4 14.8 6.4 20 0' fill='none' stroke='%23FFCF33' stroke-width='4.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#050A2E">
-<link rel="stylesheet" href="css/stil.css?v=20261223">
+<link rel="stylesheet" href="css/stil.css?v=20261223c">
 </head>
 <body>
 
@@ -23,6 +23,11 @@
 
 <div id="simBanner" class="sim-banner" hidden></div>
 
+<div class="davet" id="davet" hidden>
+  <p><b>Rehber öğretmenine söylemek istediğin bir şey var mı?</b><span>Adını yazmadan yazabilirsin. Acil durumda 112'yi ara.</span></p>
+  <div class="davet-dugmeler"><button class="dugme" id="davetYaz" type="button">Yaz</button><button class="dugme ikincil" id="davetCevap" type="button">Cevap geldi mi?</button></div>
+</div>
+
 <main class="sahne">
   <section aria-label="Kamera">
     <div class="kamera-cerceve">
@@ -34,7 +39,11 @@
       </div>
       <div class="kamera-rozet" id="rozet" hidden></div>
       <div class="yansima" id="yansima" aria-hidden="true" hidden></div>
-      <button class="kam-kapi" id="kamKapi" type="button" hidden><b id="kamKapiAd"></b><span>Gir</span></button>
+    </div>
+    <div class="kapi-sayac" id="kapiSayac" hidden><span>Yüzünü biraz böyle tut, bir kapı açılıyor</span><div class="guven-cubuk"><i id="kapiSayacDolgu"></i></div></div>
+    <div class="kam-kapi-satir" id="kamKapiSatir" hidden>
+      <button class="kam-kapi" id="kamKapi" type="button"><b id="kamKapiAd"></b><span>Gir</span></button>
+      <button class="dugme ikincil" id="baskaKapi" type="button">Başka kapı</button>
     </div>
     <div class="kamera-satir">
       <button class="dugme" id="kameraAc" type="button" disabled>Kamerayı aç</button>
@@ -44,9 +53,10 @@
     <p class="kamera-not" id="modelDurum">Duygu modeli yükleniyor…</p>
     <p class="kamera-not">Görüntü yalnızca bu cihazda işlenir. Kaydedilmez ve hiçbir yere gönderilmez.</p>
     <div class="oyun-bolum" id="oyunBolum">
-      <h2>Yüzünle oyna</h2>
+      <h2>Yüzünü gevşet</h2>
+      <p class="kamera-not" style="margin-top:4px">Kısa mimik egzersizleri. Kaşın, çenen, yanakların rahatlasın, kafan dağılsın.</p>
       <div class="oyun-sec">
-        <button class="oyun-dugme" id="oyunYaris" type="button" disabled><b>Mimik yarışı</b><span>5 yüz, 8 saniye</span></button>
+        <button class="oyun-dugme" id="oyunYaris" type="button" disabled><b>Mimik turu</b><span>5 yüz, 8 saniye</span></button>
         <button class="oyun-dugme" id="oyunBalon" type="button" disabled><b>Gülümseme balonu</b><span>Gülerek patlat</span></button>
         <button class="oyun-dugme" id="oyunHafiza" type="button" disabled><b>Yüz hafızası</b><span>Sırayı tut, tekrarla</span></button>
       </div>
@@ -101,6 +111,7 @@
         <p id="vedaSoz"></p>
         <div class="veda-dugmeler">
           <button class="dugme" id="vedaSurpriz" type="button">Sürpriz çek</button>
+          <button class="dugme ikincil" id="vedaYaz" type="button" hidden>Rehberime yaz</button>
           <button class="dugme ikincil" id="vedaTekrar" type="button">Yeniden bak</button>
         </div>
       </div>
@@ -138,6 +149,11 @@
       <input id="katilimGiris" maxlength="16" placeholder="ghost-4f7k" inputmode="text" autocapitalize="none" autocomplete="off" spellcheck="false">
       <p class="ipucu">Rehber öğretmenin sana verdiği kod. Kod olmadan da bildirim gönderebilirsin.</p>
     </div>
+    <div class="alan" id="yaziAlani" hidden style="margin-top:16px">
+      <label for="rehberYazi">Yazmak istediğin bir şey var mı? (boş bırakabilirsin)</label>
+      <textarea id="rehberYazi" maxlength="500" rows="4" placeholder="Nereden başlayacağını bilmiyorsan tek cümle yeter."></textarea>
+      <p class="ipucu">Yazdığın yalnızca rehber öğretmene gider. Adını yazma. Mesajlar anlık izlenmiyor, rehber öğretmen her okul günü bakar (hafta sonu ve tatilde bakmaz). Hemen tehlike varsa 112'yi ara ya da yanındaki bir yetişkine söyle.</p>
+    </div>
     <p class="uyari" id="rehberHata" hidden></p>
     <div class="dialog-dugmeler" style="margin-top:20px">
       <button class="dugme hayalet" id="rehberVazgec" type="button">Şimdi değil</button>
@@ -171,10 +187,10 @@
   <p class="dialog-not">Bu sistem tanı koymaz, risk puanı üretmez ve acil müdahale yapmaz. Acil bir durumda yakınındaki bir yetişkine söyle ya da 112'yi ara.</p>
 </dialog>
 
-<script src="js/config.js?v=20261223"></script>
-<script src="js/senaryolar.js?v=20261223"></script>
-<script src="js/store.js?v=20261223"></script>
-<script src="js/ortak.js?v=20261223"></script>
-<script src="js/oyun.js?v=20261223"></script><script src="js/odalar.js?v=20261223"></script><script src="js/ogrenci.js?v=20261223"></script><script src="js/iyi-gelenler.js?v=20261223"></script><script src="js/guven.js?v=20261223"></script>
+<script src="js/config.js?v=20261223c"></script>
+<script src="js/senaryolar.js?v=20261223c"></script>
+<script src="js/store.js?v=20261223c"></script>
+<script src="js/ortak.js?v=20261223c"></script>
+<script src="js/oyun.js?v=20261223c"></script><script src="js/odalar.js?v=20261223c"></script><script src="js/ogrenci.js?v=20261223c"></script><script src="js/iyi-gelenler.js?v=20261223c"></script><script src="js/guven.js?v=20261223c"></script>
 </body>
 </html>
