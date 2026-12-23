@@ -104,6 +104,7 @@
   // ------------------------------------------------------------ DUYGU EKRANI
   function ekraniSifirla() {
     mevcut = null;
+    const sahne0 = document.querySelector('.sahne'); if (sahne0) { sahne0.style.removeProperty('--duygu'); delete sahne0.dataset.duygu; }
     $('yuz').innerHTML = '';
     $('duyguAd').textContent = 'Bugün nasılsın?';
     $('duyguAciklama').textContent = 'Kamerayı açınca ifadene bakıp bir tahmin yapalım.';
@@ -117,6 +118,10 @@
     if (akisAcik) return;                       // akış sabit: ekran ortasında değişmesin
     const degisti = mevcut !== key;
     $('yuz').innerHTML = O.yuz(key, 84);
+    if (degisti) {
+      const svg = $('yuz').firstElementChild; if (svg) svg.classList.add('pop');
+      const sahne = document.querySelector('.sahne'); if (sahne) { sahne.style.setProperty('--duygu', O.RENK[key] || ''); sahne.dataset.duygu = key; }
+    }
     $('duyguAd').textContent = E.ad;
     $('duyguAciklama').textContent = E.aciklama;
     $('guven').hidden = false;
@@ -204,8 +209,11 @@
   let nTimer = null, nFaz = 0, nKalan = 0, nTur = 0;
   function nefesFaz() {
     const f = FAZLAR[nFaz], d = $('nefesDaire');
-    d.style.transition = 'transform ' + f.sn + 's linear'; d.style.transform = 'scale(' + f.olcek + ')';
+    d.style.transition = 'transform ' + f.sn + 's linear, background-color .6s, border-color .6s, box-shadow .6s'; d.style.transform = 'scale(' + f.olcek + ')';
     $('nefesAsama').textContent = f.ad; nKalan = f.sn; $('nefesSayac').textContent = nKalan;
+    d.classList.remove('faz-al', 'faz-tut', 'faz-ver'); d.classList.add(['faz-al', 'faz-tut', 'faz-ver'][nFaz]);
+    // gözün kapalıyken de evreyi hisset (Android'de çalışır; olmayan cihazda sessizce atlanır)
+    try { if (navigator.vibrate) navigator.vibrate(nFaz === 1 ? 18 : 40); } catch (e) {}
   }
   function nefesBasla() {
     nFaz = 0; nTur = 0; $('nefesTur').textContent = '0 / ' + TUR + ' tur';
@@ -226,8 +234,10 @@
     clearInterval(nTimer); nTimer = null;
     $('nefesBasla').hidden = false; $('nefesDur').hidden = true;
     $('nefesAsama').textContent = bitti ? 'Bitti' : 'Hazır'; $('nefesSayac').textContent = bitti ? '✓' : '·';
-    $('nefesDaire').style.transition = 'transform .6s'; $('nefesDaire').style.transform = 'scale(.62)';
-    if (bitti) O.toast('Beş tur tamamlandı.');
+    $('nefesDaire').style.transition = 'transform .6s, background-color .6s, border-color .6s, box-shadow .6s'; $('nefesDaire').style.transform = 'scale(.62)';
+    $('nefesDaire').classList.remove('faz-al', 'faz-tut', 'faz-ver');
+    $('nefesBasla').textContent = bitti ? 'Bir tur daha' : 'Başla';
+    if (bitti) O.toast('Güzel, beş tur bitti.');
   }
 
   // ----------------------------------------------------------------- ARDUINO
