@@ -7,10 +7,18 @@
   const POZITIF = ['happy', 'surprised'];
   const SIRA = ['happy', 'neutral', 'sad', 'angry', 'fearful', 'surprised', 'disgusted'];
 
-  let modeller = false, stream = null, zamanlayici = null, gecmis = [];
+  let modeller = false, stream = null, zamanlayici = null;
+  let ort = null, sonKare = 0, kareSayisi = 0, aday = null, adayZaman = 0;   // duygu yumuşatma durumu
   let mevcut = null;          // ekranda gösterilen duygu
   let akisAcik = false;       // öğrenci kaynak seçtiyse destek akışı sabitlenir
   let yuzGorulduZaman = 0;
+
+  // Tepki hızı ayarları (milisaniye)
+  const KARE_ARASI = 120;     // iki analiz arasındaki bekleme
+  const YUMUSATMA = 450;      // küçüldükçe hızlı ama titrek, büyüdükçe yavaş ama sakin
+  const ADAY_SURESI = 350;    // yeni duygu bu kadar süre önde kalırsa ekrana geçer
+  const FARK = 0.10;          // yeni duygu eskisini en az bu kadar geçmeli
+  function olcumSifirla() { ort = null; sonKare = 0; kareSayisi = 0; aday = null; adayZaman = 0; }
 
   const video = $('video'), kutu = $('kutu'), cx = kutu.getContext('2d');
 
@@ -24,6 +32,8 @@
     });
   }
   function sureli(p, ms) { return Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('zaman aşımı')), ms))]); }
+
+  function algilamaAyari() { return new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.4 }); }
 
   async function modelYukle() {
     const d = $('modelDurum');
@@ -41,6 +51,13 @@
       } catch (e) {}
     }
     if (!modeller) return modelHata('Model dosyaları yüklenemedi.');
+    // İlk analiz yavaştır; kamera açılmadan boş bir kareyle bir kez çalıştırılır.
+    d.textContent = 'Duygu modeli hazırlanıyor…';
+    try {
+      const bos = document.createElement('canvas'); bos.width = 640; bos.height = 480; bos.getContext('2d').fillRect(0, 0, 640, 480);
+      await faceapi.detectSingleFace(bos, algilamaAyari());
+      await faceapi.nets.faceExpressionNet.predictExpressions(bos);
+    } catch (e) {}
     d.textContent = 'Model hazır. Kamerayı açabilirsin.';
     $('kameraAc').disabled = false;
   }
@@ -64,7 +81,7 @@
     $('kameraBos').hidden = true; $('kameraAc').hidden = true; $('kameraKapat').hidden = false;
     $('rozet').hidden = false; $('rozet').textContent = 'Yüz aranıyor';
     video.onloadedmetadata = () => { kutu.width = video.videoWidth; kutu.height = video.videoHeight; };
-    yuzGorulduZaman = Date.now(); gecmis = [];
+    yuzGorulduZaman = Date.now(); olcumSifirla();
     dongu();
   }
   function kameraKapat() {
@@ -76,29 +93,41 @@
     akisSifirla(); ekraniSifirla();
   }
 
+  // Her karenin sonucu geçen süreye göre ortalamaya katılır: hızlı ve yavaş cihaz benzer davranır.
+  function duyguSec(ifade) {
+    const simdi = Date.now(), gecen = simdi - sonKare;
+    if (!ort || gecen > 2500) { olcumSifirla(); ort = {}; SIRA.forEach(k => ort[k] = ifade[k] || 0); }
+    else { const pay = 1 - Math.exp(-gecen / YUMUSATMA); SIRA.forEach(k => ort[k] += ((ifade[k] || 0) - ort[k]) * pay); }
+    sonKare = simdi; kareSayisi++;
+    if (kareSayisi < 3) return null;
+    const ust = SIRA.slice().sort((a, c) => ort[c] - ort[a])[0];
+    if (!mevcut || ust === mevcut) { aday = null; return ust; }
+    if (ort[ust] - ort[mevcut] < FARK) { aday = null; return mevcut; }
+    if (aday !== ust) { aday = ust; adayZaman = simdi; }
+    return simdi - adayZaman >= ADAY_SURESI ? ust : mevcut;
+  }
+
   async function dongu() {
-    if (!stream) return;
+    const akim = stream;
+    if (!akim) return;
     try {
       if (!video.paused && video.videoWidth) {
-        const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })).withFaceExpressions();
+        const det = await faceapi.detectSingleFace(video, algilamaAyari()).withFaceExpressions();
+        if (stream !== akim) return;            // analiz sürerken kamera kapatıldı
         cx.clearRect(0, 0, kutu.width, kutu.height);
         if (det) {
           const b = det.detection.box;
           cx.strokeStyle = '#FFCF33'; cx.lineWidth = 3; cx.strokeRect(b.x, b.y, b.width, b.height);
-          gecmis.push(det.expressions); if (gecmis.length > 8) gecmis.shift();
-          const ort = {};
-          gecmis.forEach(g => SIRA.forEach(k => ort[k] = (ort[k] || 0) + (g[k] || 0) / gecmis.length));
-          const ust = SIRA.slice().sort((a, c) => ort[c] - ort[a])[0];
           yuzGorulduZaman = Date.now();
           $('rozet').textContent = 'Yüz bulundu';
-          if (gecmis.length >= 4) { const g = (mevcut && mevcut !== ust && ort[ust] - (ort[mevcut] || 0) < 0.12) ? mevcut : ust; duyguGoster(g, Math.round(ort[g] * 100)); }
-        } else {
-          /* gecmis korunur */
-          if (Date.now() - yuzGorulduZaman > 3000) { gecmis = []; $('rozet').textContent = 'Yüz görünmüyor, kameraya bak'; }
+          const g = duyguSec(det.expressions);
+          if (g) duyguGoster(g, Math.round(ort[g] * 100));
+        } else if (Date.now() - yuzGorulduZaman > 3000) {
+          olcumSifirla(); $('rozet').textContent = 'Yüz görünmüyor, kameraya bak';
         }
       }
     } catch (e) { /* tek kare hatası: bir sonrakini dene */ }
-    zamanlayici = setTimeout(dongu, 900);
+    if (stream === akim) zamanlayici = setTimeout(dongu, KARE_ARASI);
   }
 
   // ------------------------------------------------------------ DUYGU EKRANI
@@ -117,8 +146,8 @@
     const E = S[key]; if (!E) return;
     if (akisAcik) return;                       // akış sabit: ekran ortasında değişmesin
     const degisti = mevcut !== key;
-    $('yuz').innerHTML = O.yuz(key, 84);
     if (degisti) {
+      $('yuz').innerHTML = O.yuz(key, 84);
       const svg = $('yuz').firstElementChild; if (svg) svg.classList.add('pop');
       const sahne = document.querySelector('.sahne'); if (sahne) { sahne.style.setProperty('--duygu', O.RENK[key] || ''); sahne.dataset.duygu = key; }
     }
