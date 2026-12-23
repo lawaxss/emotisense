@@ -15,6 +15,26 @@
     for (let i = 0; i < 5; i++) k += ALFABE[b[i] % ALFABE.length];
     return k;
   }
+  // Cihaz etiketi: kelime + 4 karakter (ör. ghost-4f7k). 128 kelime x 31^4 = yaklaşık 118 milyon etiket.
+  // Karışmasın diye i, l, o, 0, 1 yok. Ad değildir, tamamen rastgele verilir.
+  const ETIKET_KELIMELER = ['ghost', 'nova', 'zero', 'void', 'glitch', 'pixel', 'byte', 'echo', 'rift', 'volt', 'hex', 'drift', 'ping', 'boss', 'loot', 'spawn', 'combo', 'turbo', 'neon', 'orbit', 'comet', 'laser', 'matrix', 'cyber', 'vector', 'binary', 'kernel', 'shader', 'render', 'buffer', 'cache', 'quest', 'rogue', 'arena', 'patch', 'skin', 'bonus', 'boost', 'dash', 'sprint', 'glide', 'hover', 'lava', 'frost', 'storm', 'blaze', 'onyx', 'cobalt', 'ember', 'zenith', 'flux', 'quartz', 'cosmo', 'galaxy', 'meteor', 'pulsar', 'quasar', 'nebula', 'aurora', 'eclipse', 'solar', 'lunar', 'polar', 'arctic', 'tundra', 'canyon', 'summit', 'ridge', 'delta', 'omega', 'alpha', 'beta', 'gamma', 'kappa', 'theta', 'lambda', 'vertex', 'prism', 'pulse', 'wave', 'spark', 'flash', 'bolt', 'surge', 'shadow', 'phantom', 'mirage', 'cipher', 'enigma', 'mystic', 'zephyr', 'vortex', 'helix', 'atlas', 'titan', 'orion', 'vibe', 'mood', 'chill', 'flow', 'aura', 'lucid', 'zen', 'karma', 'magic', 'legend', 'rebel', 'ninja', 'pilot', 'racer', 'rider', 'rocket', 'stealth', 'cosmic', 'fusion', 'plasma', 'photon', 'proton', 'radar', 'sonar', 'hyper', 'ultra', 'mega', 'giga', 'nano', 'prime', 'jet', 'crystal'];
+  const ETIKET_ALFABE = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const ETIKET_DESENI = /^[a-z]{3,8}-[a-hj-km-np-z2-9]{4}$/;
+  const ETIKET_YASAK = ['fuck', 'cunt', 'twat', 'crap', 'damn', 'amck', 'sktr', 'yrrk', 'meme']; // tesadüfen küfür çıkmasın
+  function rastgeleEtiket() {
+    for (;;) {
+      const b = new Uint32Array(5);
+      crypto.getRandomValues(b);
+      let son = '';
+      for (let i = 1; i < 5; i++) son += ETIKET_ALFABE[b[i] % ETIKET_ALFABE.length];
+      if (ETIKET_YASAK.indexOf(son) === -1) return ETIKET_KELIMELER[b[0] % ETIKET_KELIMELER.length] + '-' + son;
+    }
+  }
+  // Yazılanı etikete çevirir: büyük küçük harf, boşluk, nokta ve alt çizgi fark etmez. Geçersizse boş döner.
+  function etiketDuzelt(s) {
+    const v = String(s || '').trim().replace(/[İı]/g, 'i').toLocaleLowerCase('en-US').replace(/[\s._]+/g, '-');
+    return ETIKET_DESENI.test(v) ? v : '';
+  }
   function rastgeleKod() {
     const b = new Uint32Array(4);
     crypto.getRandomValues(b);
@@ -57,7 +77,7 @@
       if (ekstra && ekstra.sinif) t.sinif = ekstra.sinif;
       if (ekstra && ekstra.katilim) {
         const k = (d.katilimKodlari || {})[ekstra.katilim];
-        if (k ? k.durum !== 'aktif' : !(CFG.OTOMATIK_KOD && /^T-[A-HJ-NP-Z2-9]{5}$/.test(ekstra.katilim))) throw new Error('KATILIM_GECERSIZ');
+        if (k ? k.durum !== 'aktif' : !(CFG.OTOMATIK_KOD && (ETIKET_DESENI.test(ekstra.katilim) || /^T-[A-HJ-NP-Z2-9]{5}$/.test(ekstra.katilim)))) throw new Error('KATILIM_GECERSIZ');
         t.katilim = ekstra.katilim;
       }
       d.talepler[kod] = t;
@@ -233,7 +253,8 @@
         }
       : () => Promise.reject(new Error('Yazılı soru özelliği kapalı.')),
     tumMesajlariDinle: YAZILI ? arka.tumMesajlariDinle : () => () => {},
-    katilimKodu: KATILIM, cihazKodu: () => { const A = 'emotisense_cihaz_kodu'; try { const v = localStorage.getItem(A); if (/^T-[A-HJ-NP-Z2-9]{5}$/.test(v)) return v; } catch (e) {} const b = new Uint32Array(5); crypto.getRandomValues(b); let k = 'T-'; for (let i = 0; i < 5; i++) k += ALFABE[b[i] % ALFABE.length]; try { localStorage.setItem(A, k); } catch (e) {} return k; },
+    katilimKodu: KATILIM, cihazKodu: () => { const A = 'emotisense_cihaz_kodu'; try { const v = localStorage.getItem(A); if (ETIKET_DESENI.test(v)) return v; } catch (e) {} const k = rastgeleEtiket(); try { localStorage.setItem(A, k); } catch (e) {} return k; },
+    etiketDuzelt,
     katilimKodlariUret: KATILIM
       ? async (adet, haric) => arka.katilimKodlariUret(Math.min(100, Math.max(1, Math.floor(Number(adet) || 0))), haric)
       : () => Promise.reject(new Error('Katılım kodu özelliği kapalı.')),
