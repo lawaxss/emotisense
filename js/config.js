@@ -18,6 +18,10 @@ window.EMOTISENSE = {
   // Kod ad göstermez; hangi kodun kime verildiği sisteme yazılmaz. KURULUM.md "Katılım kodu" bölümüne bak.
   KATILIM_KODU: true, OTOMATIK_KOD: true, // true olunca her cihaza rastgele bir etiket verilir (ör. ghost-4f7k). Once firebase-kurallari.json Firebase'de yayinlanmali.
 
+  // Duygu odaları (kapıdan girilen etkinlikler) ve kamerayla oynanan oyunlar. Danışman öğretmen istemezse false yap, ekranda görünmezler.
+  ODALAR: true,
+  OYUNLAR: true,
+
   // Yüz modeli dosyaları sırayla denenir. Okul ağı bunlardan birini engellerse diğerine geçer.
   // Okul internetinde sorun olursa model dosyalarını kendi sitene koyup buraya './models' ekle.
   KUTUPHANE_ADRESLERI: [

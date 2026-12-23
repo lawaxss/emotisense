@@ -4,7 +4,6 @@
   const CFG = window.EMOTISENSE || {}, S = window.SENARYOLAR, O = window.Ortak;
   const $ = id => document.getElementById(id);
   const SIM = new URLSearchParams(location.search).get('demo') === '1';
-  const POZITIF = ['happy', 'surprised'];
   const SIRA = ['happy', 'neutral', 'sad', 'angry', 'fearful', 'surprised', 'disgusted'];
 
   let modeller = false, stream = null, zamanlayici = null;
@@ -55,11 +54,12 @@
     d.textContent = 'Duygu modeli hazırlanıyor…';
     try {
       const bos = document.createElement('canvas'); bos.width = 640; bos.height = 480; bos.getContext('2d').fillRect(0, 0, 640, 480);
-      await faceapi.detectSingleFace(bos, algilamaAyari());
-      await faceapi.nets.faceExpressionNet.predictExpressions(bos);
+      await sureli(faceapi.detectSingleFace(bos, algilamaAyari()), 8000);
+      await sureli(faceapi.nets.faceExpressionNet.predictExpressions(bos), 8000);
     } catch (e) {}
     d.textContent = 'Model hazır. Kamerayı açabilirsin.';
     $('kameraAc').disabled = false;
+    document.querySelectorAll('.oyun-dugme').forEach(b => { b.disabled = false; });
   }
   function modelHata(neden) {
     const d = $('modelDurum');
@@ -81,16 +81,20 @@
     $('kameraBos').hidden = true; $('kameraAc').hidden = true; $('kameraKapat').hidden = false;
     $('rozet').hidden = false; $('rozet').textContent = 'Yüz aranıyor';
     video.onloadedmetadata = () => { kutu.width = video.videoWidth; kutu.height = video.videoHeight; };
-    yuzGorulduZaman = Date.now(); olcumSifirla();
+    yuzGorulduZaman = Date.now(); olcumSifirla(); $('vedaBolum').hidden = true;
     dongu();
   }
+  window.EmotiKamera = { ac: kameraAc, acik: () => !!stream };
   function kameraKapat() {
+    if (window.EmotiOyun) EmotiOyun.bitir();
     clearTimeout(zamanlayici); zamanlayici = null;
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null; video.srcObject = null; video.hidden = true; kutu.hidden = true;
     cx.clearRect(0, 0, kutu.width, kutu.height);
     $('kameraBos').hidden = false; $('kameraAc').hidden = false; $('kameraKapat').hidden = true; $('rozet').hidden = true;
-    akisSifirla(); ekraniSifirla();
+    const son = mevcut;
+    akisSifirla(); ekraniSifirla(); yansit(null);
+    if (son) vedaGoster(son);
   }
 
   // Her karenin sonucu geçen süreye göre ortalamaya katılır: hızlı ve yavaş cihaz benzer davranır.
@@ -115,12 +119,14 @@
         const det = await faceapi.detectSingleFace(video, algilamaAyari()).withFaceExpressions();
         if (stream !== akim) return;            // analiz sürerken kamera kapatıldı
         cx.clearRect(0, 0, kutu.width, kutu.height);
+        const oyunda = window.EmotiOyun ? EmotiOyun.kare(det ? det.expressions : null) : false;   // oyun sürerken duygu ekranı değişmez
+        yansit(det ? det.expressions : null);
         if (det) {
           const b = det.detection.box;
           cx.strokeStyle = '#FFCF33'; cx.lineWidth = 3; cx.strokeRect(b.x, b.y, b.width, b.height);
           yuzGorulduZaman = Date.now();
           $('rozet').textContent = 'Yüz bulundu';
-          const g = duyguSec(det.expressions);
+          const g = oyunda ? null : duyguSec(det.expressions);
           if (g) duyguGoster(g, Math.round(ort[g] * 100));
         } else if (Date.now() - yuzGorulduZaman > 3000) {
           olcumSifirla(); $('rozet').textContent = 'Yüz görünmüyor, kameraya bak';
@@ -161,18 +167,45 @@
     kaynakSecimiAc(key);
   }
 
+  // Yansıma: köşedeki yüz, öğrencinin mimiğini o an taklit eder.
+  let yansiyan = null;
+  function yansit(ifade) {
+    const y = $('yansima'); if (!ifade) { y.hidden = true; yansiyan = null; return; }
+    const k = SIRA.slice().sort((a, c) => (ifade[c] || 0) - (ifade[a] || 0))[0]; y.hidden = false;
+    if (k === yansiyan) return; yansiyan = k; y.innerHTML = O.yuz(k, 72);
+    y.classList.remove('zip'); void y.offsetWidth; y.classList.add('zip');
+  }
+
+  // Kapı: ifade odanın kapısını açar, girmek öğrencinin kararıdır.
+  function kapiGoster(key) {
+    const k = $('kapi'); if (!window.EmotiOda || !EmotiOda.ad(key)) { k.hidden = true; return; }
+    k.style.setProperty('--oda', O.RENK[key]); $('kapiAd').textContent = EmotiOda.ad(key);
+    $('kamKapiAd').textContent = EmotiOda.ad(key) + ' açıldı'; $('kamKapi').style.setProperty('--oda', O.RENK[key]); $('kamKapi').hidden = !stream;
+    k.hidden = false; k.classList.remove('acildi'); void k.offsetWidth; k.classList.add('acildi');
+  }
+  function odayaGir() {
+    const key = mevcut; if (!key) return;
+    akisAcik = true;
+    EmotiOda.ac(key, () => { akisBitir(); });
+  }
+  function akisBitir() {
+    akisAcik = true; $('kapi').hidden = true; $('kamKapi').hidden = true; $('kaynakBolum').hidden = true; $('destekBolum').hidden = true; $('iyiyimBtn').hidden = true;
+    vedaGoster(mevcut); $('vedaBolum').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   function kaynakSecimiAc(key) {
     const E = S[key];
+    kapiGoster(key);
     $('destekBolum').hidden = true;
     $('iyiyimBtn').hidden = true;
     $('nefesBtn').hidden = !E.agir;
     $('rehberBtn').className = E.agir ? 'dugme' : 'dugme ikincil';
-    if (POZITIF.indexOf(key) >= 0) { $('kaynakBolum').hidden = true; destekGoster('Bilmiyorum'); akisAcik = false; return; }
+    $('kaynakBaslik').textContent = E.soru || 'Bu duygu nereden geliyor?';
     const izgara = $('kaynakIzgara');
     izgara.innerHTML = '';
     ['Arkadaş ilişkileri', 'Ders / sınav', 'Aile', 'Bilmiyorum'].forEach(k => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'kaynak'; b.textContent = k; b.setAttribute('aria-pressed', 'false');
+      b.type = 'button'; b.className = 'kaynak'; b.textContent = (E.etiket && E.etiket[k]) || k; b.setAttribute('aria-pressed', 'false');
       b.onclick = () => { akisAcik = true; izgara.querySelectorAll('.kaynak').forEach(x => x.setAttribute('aria-pressed', String(x === b))); destekGoster(k); };
       izgara.appendChild(b);
     });
@@ -185,13 +218,32 @@
     $('destekBaslik').textContent = s.baslik;
     $('destekGovde').textContent = s.govde;
     $('destekAdimlar').innerHTML = s.adimlar.map(a => '<li>' + O.esc(a) + '</li>').join('');
+    $('destekGuvenlik').hidden = !s.guvenlik; $('destekGuvenlik').textContent = s.guvenlik || '';
     $('destekBolum').hidden = false;
     $('duraklatNotu').hidden = !akisAcik;
+    $('iyiyimBtn').textContent = E.agir ? 'Tamam, teşekkürler' : 'İyiyim, teşekkürler';
     $('iyiyimBtn').hidden = false;
   }
 
+  let vedaDuygu = null;
+  // Zor duygularda daha yumuşak kartlar çıkar.
+  function surprizCek() {
+    const k = EmotiOyun.cek((S[vedaDuygu] || {}).agir), kart = document.querySelector('.veda');
+    $('vedaBaslik').textContent = k[0]; $('vedaSoz').textContent = k[1]; $('vedaSurpriz').textContent = 'Bir tane daha';
+    kart.classList.remove('cevir'); void kart.offsetWidth; kart.classList.add('cevir');
+  }
+
+  // Öğrenci ayrılırken kısa bir söz. "Yeniden bak" denene kadar ekran sabit kalır.
+  function vedaGoster(key) {
+    const v = (S[key] || {}).veda; if (!v || !v.length) return;
+    vedaDuygu = key; $('vedaBaslik').textContent = 'Gitmeden'; $('vedaSurpriz').textContent = 'Sürpriz çek'; $('vedaSurpriz').hidden = !window.EmotiOyun;
+    $('vedaSoz').textContent = v[Math.floor(Math.random() * v.length)];
+    $('vedaTekrar').hidden = !stream;
+    $('vedaBolum').hidden = false;
+  }
+
   function akisSifirla() {
-    akisAcik = false;
+    akisAcik = false; $('vedaBolum').hidden = true; $('kapi').hidden = true; $('kamKapi').hidden = true;
     $('kaynakBolum').hidden = true; $('destekBolum').hidden = true; $('iyiyimBtn').hidden = true;
     mevcut = null;       // aynı duygu yeniden algılanırsa akış yeniden başlasın
   }
@@ -308,8 +360,10 @@
 
   $('kameraAc').onclick = kameraAc; $('kameraKapat').onclick = kameraKapat;
   $('arduinoBtn').onclick = arduinoBagla;
-  // Aynı duygu yeniden algılansa da soru tekrar açılmaz; duygu değişince akış yeniden başlar.
-  $('iyiyimBtn').onclick = () => { akisAcik = false; $('kaynakBolum').hidden = true; $('destekBolum').hidden = true; $('iyiyimBtn').hidden = true; };
+  $('iyiyimBtn').onclick = akisBitir;
+  $('kapi').onclick = odayaGir; $('kamKapi').onclick = odayaGir;
+  $('vedaSurpriz').onclick = surprizCek;
+  $('vedaTekrar').onclick = () => { akisSifirla(); ekraniSifirla(); olcumSifirla(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   $('rehberBtn').onclick = rehberAc;
   $('rehberVazgec').onclick = () => dlg.close();
   $('rehberGonder').onclick = rehberGonder;
