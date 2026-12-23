@@ -69,6 +69,8 @@ Ekranda ayrıca "Adını ya da seni tanıtacak bir bilgi yazma" ve "acil durumda
 
 Rehber öğretmen panelden "Katılım kodları" ile rastgele kodlar (P-7QX4M gibi) üretir ve katılımcılara dağıtır. Öğrenci bildirim gönderirken kodunu yazar. Böylece aynı kodla gelen bildirimler panelde birbirine bağlanır (takip), kodun kaç talep gönderdiği görünür ve kötüye kullanılan kod tek tuşla engellenir. **Kod isteğe bağlıdır:** boş bırakan öğrenci kodsuz, tamamen anonim bildirim gönderir. Böylece korkan bir çocuk ya da bir arkadaşı için haber veren öğrenci hiçbir zaman engellenmez. Bedeli: kodsuz kanaldaki sahte bildirimler koda göre engellenemez, panelde "kodsuz" görünür ve elle kapatılır.
 
+**Otomatik cihaz etiketi (`OTOMATIK_KOD: true`):** Kod dağıtmadan da çalışır. Öğrencinin cihazına rastgele bir etiket verilir (ghost-4f7k gibi: bir kelime ve 4 karakter, yaklaşık 118 milyon olasılık) ve bildirime kendiliğinden yazılır. Öğrenci isterse silip kodsuz gönderir. Etiket o cihaza ait olduğu için ortak kullanılan bir cihazda birden fazla öğrencinin bildirimi aynı etikete bağlanabilir. Bu özelliği açmadan önce `firebase-kurallari.json` içeriği Firebase'de yayınlanmalıdır (kural hem P-7QX4M hem ghost-4f7k biçimini kabul eder).
+
 **Kod ad göstermez.** Sisteme öğrenci adı ya da numarası girilmez. Hangi kodun kime verildiği sistemde tutulmaz. Kodları kâğıda yazıp karıştırarak dağıtın ve bir liste tutmayın. Liste tutulursa anonimlik biter.
 
 **Veli formuyla ilişkisi:** İmzalı formlarda bildirimin "anonim" olduğu yazıyor. Katılım koduyla aynı öğrencinin bildirimleri birbirine bağlanır; yani kodlu bildirim anonim yerine takma adlı olur. Bu fark okul ve danışman öğretmenle netleştirilir.
