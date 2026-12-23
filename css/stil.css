@@ -69,6 +69,15 @@ a { color: var(--lacivert); }
 .sayfa > * + * { margin-top: 22px; }
 .sayfa > .ayrac { border-top: 1.5px solid var(--cizgi); padding-top: 22px; }
 
+/* duygu rengine göre yumuşak vurgu: ogrenci.js .sahne'ye --duygu ve data-duygu verir; yokken görünüm değişmez */
+.sahne > .sayfa { position: relative; }
+.sahne > .sayfa::before { content: ""; position: absolute; left: 0; right: 0; top: -1.5px; height: 6px; border-radius: 18px 18px 0 0; background: var(--duygu, transparent); opacity: 0; transition: opacity .6s, background-color .6s; pointer-events: none; }
+.sahne[data-duygu] > .sayfa::before { opacity: 1; }
+.sahne .kamera-cerceve { outline: 3px solid transparent; outline-offset: 3px; transition: outline-color .6s; }
+.sahne[data-duygu] .kamera-cerceve { outline-color: var(--duygu); }
+.yuz.pop { animation: yuzPop .45s ease-out; }
+@keyframes yuzPop { 0% { transform: scale(.8); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
+
 .duygu-satir { display: flex; gap: 18px; align-items: center; }
 .duygu-satir .yuz { flex: none; }
 .duygu-aciklama { color: var(--soluk); margin-top: 6px; }
@@ -127,7 +136,10 @@ dialog .dialog-not { font-size: 14px; color: var(--soluk); border-top: 1.5px sol
 
 /* nefes */
 .nefes-sahne { display: grid; place-items: center; height: 250px; }
-.nefes-daire { width: 190px; height: 190px; border-radius: 50%; border: 6px solid var(--lacivert); display: grid; place-content: center; text-align: center; background: #F3F6FB; transform: scale(.62); }
+.nefes-daire { width: 190px; height: 190px; border-radius: 50%; border: 6px solid var(--lacivert); display: grid; place-content: center; text-align: center; background: #F3F6FB; transform: scale(.62); transition: background-color .6s, border-color .6s, box-shadow .6s; }
+.nefes-daire.faz-al { background: #E3F0FF; border-color: #3F7FBF; box-shadow: 0 0 0 12px rgba(63,127,191,.16); }
+.nefes-daire.faz-tut { background: #FFF4C7; border-color: #D9A800; box-shadow: 0 0 0 12px rgba(255,207,51,.28); }
+.nefes-daire.faz-ver { background: #E6F6EE; border-color: #2E9E6B; box-shadow: 0 0 0 4px rgba(46,158,107,.14); }
 .nefes-daire b { font: 800 22px var(--baslik); display: block; }
 .nefes-daire span { font: 800 40px var(--baslik); }
 .nefes-ilerleme { text-align: center; color: var(--soluk); }
