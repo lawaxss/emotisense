@@ -34,7 +34,7 @@ Dosyaya çift tıklayıp açmak (`file://`) bazı tarayıcılarda sekmeler aras�
 
 ## 3. Veri ne saklıyor?
 
-Firebase'e yalnızca şunlar yazılır: rastgele kod (K-7QX4 gibi), zaman, durum (bekliyor, görüldü, kapandı), rehberin yazdığı mesajlar, öğrencinin yazdığı mesajlar (yazılı soru açıksa), rehberin ürettiği katılım kodları (P-7QX4M gibi) ve öğrenci yazarsa bildirimdeki katılım kodu. Ad, duygu etiketi, görüntü ve ses yazılmaz. Sınıf düzeyi yalnızca öğrenci kendisi seçerse yazılır (isteğe bağlı). Kurallar başka alan yazılmasına izin vermez.
+Firebase'e yalnızca şunlar yazılır: rastgele kod (K-7QX4-M2PA gibi), zaman, durum (bekliyor, görüldü, kapandı), rehberin yazdığı mesajlar, öğrencinin yazdığı mesajlar (yazılı soru açıksa), rehberin ürettiği katılım kodları (P-7QX4M gibi) ve öğrenci yazarsa bildirimdeki katılım kodu. Ad, duygu etiketi, görüntü ve ses yazılmaz. Sınıf düzeyi yalnızca öğrenci kendisi seçerse yazılır (isteğe bağlı). Kurallar başka alan yazılmasına izin vermez.
 
 Sınıf düzeyi sorusu danışman öğretmenin onayıyla açıldı (`js/config.js` içinde `SINIF_DUZEYI_SOR: true`). Öğrenci "Söylemek istemiyorum"u seçerse hiçbir şey yazılmaz. Kapatmak istersen `false` yap.
 
@@ -43,7 +43,7 @@ Sınıf düzeyi sorusu danışman öğretmenin onayıyla açıldı (`js/config.j
 Yüz modeli dosyaları internetten iner. Okul engellerse:
 
 1. `face-api.min.js` dosyasını `js/` klasörüne, model dosyalarını (`tiny_face_detector_*` ve `face_expression_*`) `models/` klasörüne koy.
-2. `js/config.js` içinde `KUTUPHANE_ADRESLERI` listesinin başına `'js/face-api.min.js'`, `MODEL_ADRESLERI` listesinin başına `'models'` ekle.
+2. `js/config.js` içinde `KUTUPHANE_ADRESLERI` listesinin başına `'js/face-api.min.js'`, `MODEL_ADRESLERI` listesinin başına `'models'` ekle. Bu iş yapıldı: dosyalar depoda, adresler listenin başında, internet adresleri yedek olarak sonda kaldı. Yazı tipleri de `fonts/` klasöründen yüklenir (Google Fonts kullanılmaz). Lisanslar `fonts/` ve `js/` içindeki metin dosyalarındadır.
 
 ## 5. Bilinen sınırlar
 
@@ -51,7 +51,6 @@ Yüz modeli dosyaları internetten iner. Okul engellerse:
 - Aynı öğrenci birden çok bildirim gönderirse her biri ayrı kod alır. Sistem kimlik tutmadığı için "bildirim gönderen farklı öğrenci sayısı" kesin bilinemez, talep sayısı bilinir. Rapordaki H3 hesabında bunu belirt.
 - Kod üretmeyi sınırlayan bir koruma yok. Birisi sürekli bildirim gönderirse panel dolar. Gerekirse sonradan eklenir.
 - Seans sonu öz bildirim formu MEB onaylı kâğıt form olarak kalıyor, uygulamada yok.
-- Arduino bağlantısı yalnızca Chrome ve Edge'de çalışır.
 
 ## 6. Yazılı soru ya da dilek (açık, deneme sürecinde)
 
@@ -78,3 +77,17 @@ Rehber öğretmen panelden "Katılım kodları" ile rastgele kodlar (P-7QX4M gib
 **Kullanım:** Rehber panelinde "Katılım kodları" ile kodları üret ve dağıt. Kural gereği bildirime yazılan kodun geçerli ve aktif olması gerekir; kod yazılmazsa bildirim kodsuz kabul edilir. Önceden gönderilmiş taleplere dokunulmaz.
 
 **Kapatmak için:** `js/config.js` içinde `KATILIM_KODU: false` yap ve dosyaları yükle. Öğrenci ekranında kod alanı çıkmaz, panelde düğme görünmez.
+
+## 8. Randevu kodunun uzunluğu
+
+Yeni randevu kodları 8 karakterlidir (K-7QX4-M2PA gibi, yaklaşık 1,1 trilyon olasılık). Kod, mesajları okumanın tek anahtarı olduğu için 4 karakterlik kodlar tahmin edilebilirdi. Eski kodlar (K-7QX4) çalışmaya devam eder.
+
+- Uygulama önce uzun kodu dener. Firebase kuralı henüz güncellenmediyse sessizce kısa koda döner, yani güncelleme sırası fark etmez. Kuralları güncellemek için `firebase-kurallari.json` içeriğini Firebase'de yayınla.
+- Geri almak için `js/config.js` içine `KOD_UZUNLUGU: 4,` ekle.
+- İsteğe bağlı sıkılaştırma (yeni sayfalar yayılınca, örneğin bir hafta sonra): Firebase Kurallar'da `talepler` altındaki `$kod` için `.validate` satırını aşağıdakiyle değiştir. Bundan sonra yeni 4 karakterlik kod oluşturulamaz, eskiler çalışır.
+
+```
+".validate": "($kod.matches(/^K-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/) || (data.exists() && $kod.matches(/^K-[A-HJ-NP-Z2-9]{4}$/))) && newData.hasChildren(['olusturma', 'durum'])",
+```
+
+- Firebase Authentication ayarlarında yeni hesap oluşturmanın kapalı olduğunu kontrol et. Kurallar, giriş yapmış herkesi rehber sayar.

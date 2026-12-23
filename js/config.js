@@ -29,11 +29,11 @@ window.EMOTISENSE = {
 
   // Yüz modeli dosyaları sırayla denenir. Okul ağı bunlardan birini engellerse diğerine geçer.
   // Okul internetinde sorun olursa model dosyalarını kendi sitene koyup buraya './models' ekle.
-  KUTUPHANE_ADRESLERI: [
+  KUTUPHANE_ADRESLERI: [ 'js/face-api.min.js',
     'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js',
     'https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js'
   ],
-  MODEL_ADRESLERI: [
+  MODEL_ADRESLERI: [ 'models',
     'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights',
     'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights',
     'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model'

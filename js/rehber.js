@@ -161,7 +161,7 @@
         ? '<button class="dugme ikincil kucuk" data-durum="kapandi" type="button">Görüşme tamamlandı</button><button class="dugme hayalet kucuk" data-durum="bekliyor" type="button">Yeniden beklemeye al</button>'
         : '<button class="dugme ikincil kucuk" data-durum="bekliyor" type="button">Yeniden aç</button>';
     d.innerHTML = `
-      <div class="bilet"><div class="bilet-ust">Randevu kodu</div><div class="bilet-kod" style="font-size:52px">${O.esc(t.kod)}</div>
+      <div class="bilet"><div class="bilet-ust">Randevu kodu</div><div class="bilet-kod${t.kod.length > 6 ? ' uzun' : ''}"${t.kod.length > 6 ? '' : ' style="font-size:52px"'}>${O.esc(t.kod)}</div>
         <div class="bilet-alt">Gönderildi: ${O.esc(O.zamanYaz(t.olusturma))}. Durum: ${O.esc(DURUM_AD[t.durum] || '')}.${t.sinif ? ' Sınıf düzeyi: ' + O.esc(t.sinif) + '.' : ''}${t.katilim ? ' Katılım kodu: ' + O.esc(t.katilim) + ' (bu kodla ' + talepSayisi(t.katilim) + ' talep). <button type="button" class="dugme hayalet kucuk" data-kengelle="' + O.esc(t.katilim) + '">Bu kodu engelle</button>' : (Store.katilimKodu ? ' Kodsuz bildirim: hiçbir kodla bağlanmaz.' : '')}</div></div>
       <div class="durum-dugmeler">${dugmeler}</div>
       <div>
@@ -174,6 +174,7 @@
         <div class="hazir" style="margin-top:10px" aria-label="Hazır yanıtlar">${HAZIR.map((h, i) => `<button type="button" data-hazir="${i}">${O.esc(h)}</button>`).join('')}</div>
         <div class="dialog-dugmeler" style="margin-top:14px"><button class="dugme" type="submit">Mesajı gönder</button></div>
       </form>`;
+    if (O.kodSigdir) O.kodSigdir(d.querySelector('.bilet-kod.uzun'));
     iptalMesaj = Store.mesajlariDinle(t.kod, m => {
       const ul = $('mesajListe'); if (!ul) return;
       ul.innerHTML = m.length ? m.map(x => x.yazan === 'ogrenci'

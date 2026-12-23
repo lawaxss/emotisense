@@ -7,7 +7,7 @@
       "$kod": {
         ".read": true,
         ".write": "(!data.exists() && newData.exists()) || auth != null",
-        ".validate": "$kod.matches(/^K-[A-HJ-NP-Z2-9]{4}$/) && newData.hasChildren(['olusturma', 'durum'])",
+        ".validate": "$kod.matches(/^K-[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4})?$/) && newData.hasChildren(['olusturma', 'durum'])",
         "olusturma": {
           ".validate": "newData.isNumber()"
         },

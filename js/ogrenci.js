@@ -172,7 +172,7 @@
     $('duyguAciklama').textContent = E.aciklama;
     $('guven').hidden = false;
     $('guvenDolgu').style.width = pct + '%'; $('guvenYuzde').textContent = pct + '%';
-    if (degisti) { mevcut = key; kapiBas = Date.now(); arduinoGonder(key); }
+    if (degisti) { mevcut = key; kapiBas = Date.now(); }
     kapiSay(key, hemen);
   }
 
@@ -285,8 +285,8 @@
       const kod = await Store.yeniTalep(ekstra);
       const yazi = $('yaziAlani').hidden ? '' : $('rehberYazi').value.trim();
       if (yazi) { try { await Store.ogrenciMesajiYaz(kod, yazi); O.toast('Yazın rehber öğretmene gitti.'); } catch (x) { O.toast('Bildirimin gitti ama yazın gönderilemedi. Aşağıdan yeniden yazabilirsin.'); } }
-      $('biletKod').textContent = kod;
-      $('rehberSor').hidden = true; $('rehberTamam').hidden = false;
+      $('biletKod').textContent = kod; $('biletKod').classList.toggle('uzun', kod.length > 6);
+      $('rehberSor').hidden = true; $('rehberTamam').hidden = false; if (O.kodSigdir) O.kodSigdir($('biletKod'));
       kodPaneli.goster(kod);
     } catch (e) {
       const h = $('rehberHata'); h.hidden = false;
@@ -334,23 +334,6 @@
     if (bitti) O.toast('Güzel, beş tur bitti.');
   }
 
-  // ----------------------------------------------------------------- ARDUINO
-  const ARDUINO_HARF = { happy: 'M', neutral: 'M', sad: 'U', angry: 'K', fearful: 'Y', surprised: 'M', disgusted: 'U' };
-  let yazici = null;
-  async function arduinoBagla() {
-    if (!('serial' in navigator)) { O.toast('Arduino için Chrome veya Edge kullan.'); return; }
-    try {
-      const port = await navigator.serial.requestPort();
-      await port.open({ baudRate: 9600 });
-      yazici = port.writable.getWriter();
-      $('arduinoBtn').textContent = 'Arduino bağlı'; O.toast('Arduino bağlandı.');
-    } catch (e) { O.toast('Arduino bağlanamadı. USB kablosunu kontrol et.'); }
-  }
-  function arduinoGonder(key) {
-    if (!yazici || !ARDUINO_HARF[key]) return;
-    yazici.write(new TextEncoder().encode(ARDUINO_HARF[key])).catch(() => {});
-  }
-
   // -------------------------------------------------------- SİMÜLASYON (?demo=1)
   function simKur() {
     const b = $('simBanner');
@@ -372,7 +355,6 @@
   $('kodPaneli').insertAdjacentHTML('afterbegin', '<h2 style="margin-bottom:12px">Rehber öğretmenden mesaj var mı?</h2>');
 
   $('kameraAc').onclick = kameraAc; $('kameraKapat').onclick = kameraKapat;
-  $('arduinoBtn').onclick = arduinoBagla;
   $('iyiyimBtn').onclick = akisBitir;
   $('kapi').onclick = odayaGir; $('kamKapi').onclick = odayaGir;
   $('vedaSurpriz').onclick = surprizCek;

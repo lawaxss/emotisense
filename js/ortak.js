@@ -96,7 +96,7 @@
       <form class="kod-formu" autocomplete="off">
         <label for="kodGiris">Randevu kodun</label>
         <div class="kod-satiri">
-          <input id="kodGiris" name="kod" maxlength="6" placeholder="K-7QX4" inputmode="text" autocapitalize="characters" spellcheck="false" aria-describedby="kodIpucu">
+          <input id="kodGiris" name="kod" maxlength="14" placeholder="K-7QX4-M2PA" inputmode="text" autocapitalize="characters" spellcheck="false" aria-describedby="kodIpucu">
           <button type="submit" class="dugme ikincil">Göster</button>
         </div>
         <p id="kodIpucu" class="ipucu">Bildirim gönderirken aldığın kodu yaz. Rehber öğretmenin mesajı varsa burada görünür.</p>
@@ -122,11 +122,11 @@
     }
 
     function goster(kod) {
-      kod = String(kod || '').trim().toUpperCase();
+      kod = (Store.kodDuzelt && Store.kodDuzelt(kod)) || String(kod || '').trim().toUpperCase();
       if (/^[A-Z2-9]{4}$/.test(kod)) kod = 'K-' + kod;
       giris.value = kod;
       temizle();
-      if (!Store.kodDesenineUyar(kod)) { sonuc.innerHTML = '<p class="uyari">Kod K- ile başlar ve 4 harf ya da rakamdan oluşur. Örnek: K-7QX4</p>'; return; }
+      if (!Store.kodDesenineUyar(kod)) { sonuc.innerHTML = '<p class="uyari">Kod K- ile başlar, sonra harf ve rakamlar gelir. Örnek: K-7QX4-M2PA</p>'; return; }
       // Yazı kutusu bir kez kurulur; mesaj listesi yenilenince içindeki yazı silinmesin.
       sonuc.innerHTML = '<div class="kod-ust"></div>' + (Store.yaziliSoru ? SORU_FORMU : '');
       const ust = sonuc.querySelector('.kod-ust'), sf = sonuc.querySelector('.soru-formu');
@@ -156,6 +156,20 @@
     return { goster };
   }
 
-  window.Ortak = { esc, zamanYaz, gorece, saat, toast, yuz, RENK, YAPAMAZ, kodPaneliKur };
+  // Uzun randevu kodunu kutusuna sığdırır (yazı tipi ya da ekran genişliği ne olursa olsun).
+  let sigdirKuruldu = false;
+  function kodSigdir(el) {
+    if (!el) return;
+    const sigdir = e => {
+      e.style.fontSize = '';
+      const w = e.scrollWidth, k = e.clientWidth;
+      if (k > 0 && w > k) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * k / w * 0.97).toFixed(2) + 'px';
+    };
+    sigdir(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => sigdir(el));
+    if (!sigdirKuruldu) { sigdirKuruldu = true; window.addEventListener('resize', () => document.querySelectorAll('.bilet-kod.uzun').forEach(sigdir)); }
+  }
+
+  window.Ortak = { esc, zamanYaz, gorece, saat, toast, yuz, RENK, YAPAMAZ, kodPaneliKur, kodSigdir };
   document.addEventListener('DOMContentLoaded', sistemNotuKur);
 })();

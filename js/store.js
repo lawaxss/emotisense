@@ -6,7 +6,7 @@
   const CFG = window.EMOTISENSE || {};
   const MOD = CFG.MOD === 'firebase' ? 'firebase' : 'yerel';
   const ALFABE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // I, O, 0, 1 yok: karışmasın
-  const KOD_DESENI = /^K-[A-HJ-NP-Z2-9]{4}$/;
+  const KOD_DESENI = /^K-[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4})?$/, KOD_UZUN = CFG.KOD_UZUNLUGU === 4 ? 4 : 8; // yeni kodlar K-XXXX-XXXX (8 karakter). Eski K-XXXX kodları da geçer.
 
   function rastgeleKatilimKodu() {
     const b = new Uint32Array(5);
@@ -35,11 +35,11 @@
     const v = String(s || '').trim().replace(/[İı]/g, 'i').toLocaleLowerCase('en-US').replace(/[\s._]+/g, '-');
     return ETIKET_DESENI.test(v) ? v : '';
   }
-  function rastgeleKod() {
-    const b = new Uint32Array(4);
+  function rastgeleKod(n) {
+    n = n || KOD_UZUN; const b = new Uint32Array(n);
     crypto.getRandomValues(b);
     let k = 'K-';
-    for (let i = 0; i < 4; i++) k += ALFABE[b[i] % ALFABE.length];
+    for (let i = 0; i < n; i++) k += (n === 8 && i === 4 ? '-' : '') + ALFABE[b[i] % ALFABE.length];
     return k;
   }
 
@@ -260,13 +260,13 @@
       : () => Promise.reject(new Error('Katılım kodu özelliği kapalı.')),
     katilimKodlariniDinle: KATILIM ? arka.katilimKodlariniDinle : () => () => {},
     katilimDurumu: KATILIM ? arka.katilimDurumu : () => Promise.reject(new Error('Katılım kodu özelliği kapalı.')),
-    kodDesenineUyar: k => KOD_DESENI.test(k),
+    kodDesenineUyar: k => KOD_DESENI.test(k), kodDuzelt: s => { let v = String(s || '').trim().toUpperCase(); const onEk = /^K[-\s_.]/.test(v); v = v.replace(/[^A-Z0-9]/g, ''); if (onEk || ((v.length === 5 || v.length === 9) && v.charAt(0) === 'K')) v = v.slice(1); return (v.length === 4 || v.length === 8) ? 'K-' + (v.length === 8 ? v.slice(0, 4) + '-' + v.slice(4) : v) : ''; }, // yazım toleransı: küçük harf, boşluk, tiresiz yazım
     // Çakışma olursa yeni kod dener. Başarılı olunca kodu döndürür.
     async yeniTalep(ekstra) {
       if (!KATILIM && ekstra && ekstra.katilim) { ekstra = Object.assign({}, ekstra); delete ekstra.katilim; }
       const katilimli = !!(ekstra && ekstra.katilim);
       for (let i = 0; i < (katilimli ? 3 : 6); i++) {
-        const kod = rastgeleKod();
+        const kod = rastgeleKod(i < 2 ? KOD_UZUN : 4); // ilk iki deneme uzun kod; Firebase kuralı henüz güncellenmediyse eski kısa koda döner
         if (await arka.talepOlustur(kod, ekstra)) return kod;
       }
       // Katılım koduyla denerken kuralın reddetmesi, kod çakışmasından çok geçersiz ya da engelli kod demektir.

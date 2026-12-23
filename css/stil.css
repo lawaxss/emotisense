@@ -1,3 +1,7 @@
+@font-face { font-family: 'Bricolage Grotesque'; src: url('../fonts/bricolage-grotesque.woff2') format('woff2'); font-weight: 200 800; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url('../fonts/atkinson-hyperlegible-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible'; src: url('../fonts/atkinson-hyperlegible-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+
 /* EmotiSense: defter kâğıdı zemini, mürekkep mavisi yazı, tek parlak öğe: sarı randevu bileti. */
 :root {
   --kagit: #EDF1F7;
@@ -104,7 +108,7 @@ a { color: var(--lacivert); }
           mask: radial-gradient(circle 12px at 0 52%, transparent 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 52%, transparent 96%, #000) right / 51% 100% no-repeat;
 }
 .bilet-ust { font-size: 15px; font-weight: 700; }
-.bilet-kod { font: 800 clamp(46px, 11vw, 68px)/1.05 var(--baslik); letter-spacing: .07em; margin: 4px 0 10px; user-select: all; }
+.bilet-kod { font: 800 clamp(46px, 11vw, 68px)/1.05 var(--baslik); letter-spacing: .07em; margin: 4px 0 10px; user-select: all; } .bilet-kod.uzun { font-size: clamp(20px, 7vw, 44px); letter-spacing: .04em; white-space: nowrap; }
 .bilet-alt { border-top: 2px dashed rgba(20,33,61,.4); padding-top: 12px; font-size: 16px; }
 
 /* --------------------------------------------------------------- KOD PANELİ */
