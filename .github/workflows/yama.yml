@@ -1,0 +1,19 @@
+name: yama
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  yama:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          cat .yama/b1.b64 .yama/b2.b64 | tr -d '\n' | tr '_-' '/+' | base64 -d | xz -d > /tmp/p.patch
+          echo "b609d34f11e04791f478e2f472373c55927874a82ce453665adbdf49cfd61759  /tmp/p.patch" | sha256sum -c
+          git rm -rq .yama
+          git apply --index /tmp/p.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "EmotiSense: duygu gunlugu (yalnizca ogrencinin cihazinda)"
+          git push origin HEAD:main
