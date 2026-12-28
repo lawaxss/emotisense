@@ -27,6 +27,12 @@ window.EMOTISENSE = {
   ODALAR: true,
   OYUNLAR: true,
 
+  // Sayfa açılır açılmaz görünen turuncu "Acil mi?" kutusu (güven ekranının üstünde de görünür). Kapatmak için false yap.
+  ACIL_KUTUSU: true,
+
+  // Rehber panelinde son 8 haftanın isimsiz talep sayısını gösteren küçük grafik. Yalnızca sayı gösterir. Kapatmak için false yap.
+  HAFTALIK_GRAFIK: true,
+
   // Yüz modeli dosyaları sırayla denenir. Okul ağı bunlardan birini engellerse diğerine geçer.
   // Okul internetinde sorun olursa model dosyalarını kendi sitene koyup buraya './models' ekle.
   KUTUPHANE_ADRESLERI: [ 'js/face-api.min.js',

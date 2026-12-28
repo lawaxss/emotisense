@@ -114,6 +114,7 @@
     $('sBugun').textContent = talepler.filter(t => t.olusturma >= bugun.getTime()).length;
     $('sToplam').textContent = talepler.length;
     document.title = (bekleyen ? '(' + bekleyen + ') ' : '') + 'Rehber paneli | EmotiSense';
+    if (window.TalepGrafigi) window.TalepGrafigi.ciz(talepler);   // haftalık isimsiz grafik (HAFTALIK_GRAFIK)
   }
   function listeCiz() {
     const ul = $('satirlar');
