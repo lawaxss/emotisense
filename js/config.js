@@ -33,6 +33,10 @@ window.EMOTISENSE = {
   // Rehber panelinde son 8 haftanın isimsiz talep sayısını gösteren küçük grafik. Yalnızca sayı gösterir. Kapatmak için false yap.
   HAFTALIK_GRAFIK: true,
 
+  // Çocuğun kendi cihazında tuttuğu duygu günlüğü (son 7 günün yüz şeridi). Hiçbir şey sunucuya gitmez, rehber öğretmen görmez.
+  // KAPALI GELİR. Açmadan önce danışman öğretmenin onayı gerekir; true yapınca güven ekranına da bir cümle eklenir.
+  DUYGU_GUNLUGU: true,
+
   // Yüz modeli dosyaları sırayla denenir. Okul ağı bunlardan birini engellerse diğerine geçer.
   // Okul internetinde sorun olursa model dosyalarını kendi sitene koyup buraya './models' ekle.
   KUTUPHANE_ADRESLERI: [ 'js/face-api.min.js',
